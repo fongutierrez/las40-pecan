@@ -320,14 +320,17 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
 .costo-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
 .costo-form .ancho{grid-column:span 2}
 .costo-form input,.costo-form select{font:inherit;padding:10px 12px;border:1px solid #cfd8d1;border-radius:10px;background:#fff;color:#16241c;width:100%}
+.costo-form .c-check{flex-direction:row;align-items:center;grid-column:span 2;padding-bottom:10px}.costo-form .c-check input{width:auto}
+.costo-form .c-ayuda{grid-column:1/-1;font-weight:400}
+.costo-form .c-x[hidden]{display:none}
 .costo-form button{font:700 14px 'Raleway',sans-serif;background:var(--verde);color:#fff;border:none;border-radius:10px;padding:12px;cursor:pointer}
 .costo-form p{grid-column:span 3;font-size:13px}
-.costo-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+.costo-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
 .costo-tot div{background:var(--niebla);color:var(--verde);border-radius:18px;padding:20px}
 .costo-tot h3{font-size:14px}.costo-tot strong{display:block;font-family:var(--display);font-size:clamp(20px,2.6vw,32px);margin-top:6px;overflow-wrap:anywhere}
 #tab-costos .card{margin-bottom:16px}
 .c-borrar{background:none;border:1px solid #cfd8d1;border-radius:8px;padding:5px 10px;cursor:pointer;font:600 12px 'Raleway',sans-serif;color:#7a3d0c}
-@media(max-width:800px){.costo-form{grid-template-columns:1fr 1fr}.costo-form p,.costo-form .ancho{grid-column:span 2}.costo-tot{grid-template-columns:1fr}}
+@media(max-width:800px){.costo-form{grid-template-columns:1fr 1fr}.costo-form p,.costo-form .ancho{grid-column:span 2}.costo-form .c-ayuda{grid-column:1/-1}.costo-tot{grid-template-columns:1fr}}
 /* con 8 solapas no entra el cartel de modo admin: el botón "Salir de modo admin" ya lo indica */
 #admin-badge{display:none!important}
 @media(min-width:1101px){#sidebar{gap:16px!important;padding-left:20px!important;padding-right:20px!important}nav{gap:14px!important}.nav-item{font-size:14px!important}.sb-logo-text p{display:none}#refresh-btn,#admin-btn,#logout-btn{padding:8px 10px!important;font-size:12px!important}}
@@ -598,19 +601,28 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
 
   <!-- TAB: ALERTAS -->
   <div id="tab-costos" class="tab-panel">
-    <div class="page-header"><h1>Costos</h1><p>Gastos de la plantación por mes y por año. Solo los ven los socios.</p></div>
+    <div class="page-header"><h1>Costos</h1><p>Lo que costó producir cada mes y la plata que salió. Solo lo ven los socios.</p></div>
     <form id="costo-form" class="card costo-form" onsubmit="guardarCosto(event)">
-      <label>Fecha<input type="date" id="c-fecha" required></label>
-      <label>Categoría<select id="c-cat"><option>Personal</option><option>Fertilizantes</option><option>Fitosanitarios</option><option>Combustible</option><option>Maquinaria y reparaciones</option><option>Riego y energía</option><option>Asesoramiento</option><option>Impuestos y seguros</option><option>Inversiones</option><option>Otros</option></select></label>
+      <label class="ancho">Tipo de gasto<select id="c-tipo" onchange="sugerirCategoria();ajustarForm()"><option value="mensual">Mensual: sueldos, luz, nafta</option><option value="anual">Anual: service, seguro, inmobiliario</option><option value="inversion">Inversión: bomba, riego, tractor, monte</option><option value="campo">Compra del campo (no se amortiza)</option></select></label>
+      <label>Fecha de pago<input type="date" id="c-fecha" required onchange="ajustarForm()"></label>
+      <label>Categoría<select id="c-cat"><option>Personal</option><option>Combustible</option><option>Riego y energía</option><option>Fertilizantes</option><option>Fitosanitarios</option><option>Maquinaria y reparaciones</option><option>Asesoramiento y análisis</option><option>Impuestos y seguros</option><option>Equipos e infraestructura</option><option>Implantación del monte</option><option>Campo</option><option>Otros</option></select></label>
       <label class="ancho">Detalle<input type="text" id="c-desc" maxlength="200" placeholder="Qué se pagó"></label>
       <label>Monto<input type="number" id="c-monto" min="0.01" step="0.01" required></label>
       <label>Moneda<select id="c-mon"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+      <label class="c-x" data-t="mensual anual inversion"><span id="c-desde-rot">Mes al que corresponde</span><input type="month" id="c-desde" onchange="this.dataset.manual=1"></label>
+      <label class="c-x" data-t="anual">Meses que cubre<input type="number" id="c-meses" min="1" max="60" step="1" value="12"></label>
+      <label class="c-x" data-t="inversion">Vida útil (años)<input type="number" id="c-vida" min="1" max="50" step="1" value="10"></label>
+      <label class="c-x" data-t="inversion">Valor residual<input type="number" id="c-resid" min="0" step="0.01" value="0"></label>
+      <label class="c-x c-check" data-t="inversion"><input type="checkbox" id="c-pend" onchange="ajustarForm()"> Todavía no se empieza a amortizar</label>
       <button type="submit">Guardar gasto</button>
       <p id="c-msg" role="status"></p>
+      <p class="c-ayuda c-x" data-t="inversion">Vida útil orientativa, a confirmar con el contador: tractor y shaker 10 años, bomba y riego 10 a 15, monte 30. Para el monte, marcá que todavía no se amortiza hasta la primera cosecha comercial. Conviene cargar las inversiones en dólares.</p>
     </form>
     <div class="costo-tot" id="c-tot"></div>
-    <div class="card"><div class="card-title">Por mes</div><div class="tbl-wrap" id="c-mes"></div></div>
-    <div class="card"><div class="card-title">Por año</div><div class="tbl-wrap" id="c-anio"></div></div>
+    <div class="card"><div class="card-title">Costo de cada mes, últimos 12</div><div class="tbl-wrap" id="c-mes"></div></div>
+    <div class="card"><div class="card-title">Costo de este año por categoría</div><div class="tbl-wrap" id="c-rubro"></div></div>
+    <div class="card"><div class="card-title">Costo y plata gastada por año</div><div class="tbl-wrap" id="c-anio"></div></div>
+    <div class="card"><div class="card-title">Inversiones y campo</div><div class="tbl-wrap" id="c-inv"></div></div>
     <div class="card"><div class="card-title">Todos los gastos</div><div class="tbl-wrap" id="c-lista"></div></div>
   </div>
 
@@ -1806,45 +1818,100 @@ async function loadAlertas(){
 // ============================================================
 const plata = (n,m) => new Intl.NumberFormat("es-AR",{style:"currency",currency:m,maximumFractionDigits:0}).format(n);
 let _costos=[];
+const mesNum = iso => Number(iso.slice(0,4))*12 + Number(iso.slice(5,7)) - 1;
+const mesNombre = n => new Date(Math.floor(n/12), n%12, 15).toLocaleDateString("es-AR",{month:"long",year:"numeric"});
+const mesHoy = () => mesNum(new Date().toLocaleDateString("en-CA"));
+function sugerirCategoria(){
+  document.getElementById("c-cat").value={mensual:"Personal",anual:"Impuestos y seguros",inversion:"Equipos e infraestructura",campo:"Campo"}[document.getElementById("c-tipo").value];
+}
+function ajustarForm(){
+  const el=id=>document.getElementById(id), tipo=el("c-tipo").value;
+  document.querySelectorAll("#costo-form .c-x").forEach(x=>x.hidden=!x.dataset.t.includes(tipo));
+  el("c-desde-rot").textContent = tipo==="anual" ? "Cubre desde" : tipo==="inversion" ? "Se amortiza desde" : "Mes al que corresponde";
+  const d=el("c-desde"); if(!d.dataset.manual) d.value=el("c-fecha").value.slice(0,7);
+  d.disabled = tipo==="inversion" && el("c-pend").checked;
+}
 async function loadCostos(){
   const f=document.getElementById("c-fecha"); if(!f.value) f.value=new Date().toLocaleDateString("en-CA");
-  try{ _costos = await sbSocio("costos?select=id,fecha,categoria,descripcion,monto,moneda&order=fecha.desc&limit=5000"); }
+  ajustarForm();
+  try{ _costos = await sbSocio("costos?select=id,fecha,categoria,descripcion,monto,moneda,tipo,meses,desde,residual&order=fecha.desc&limit=5000"); }
   catch(e){ document.getElementById("c-lista").innerHTML=emptyState("No se pudieron leer los costos. Volvé a ingresar como socio."); return; }
   pintarCostos();
 }
 function sumar(filas){ const t={ARS:0,USD:0}; filas.forEach(c=>t[c.moneda]+=Number(c.monto)); return t; }
 const totalTxt = t => [t.ARS?plata(t.ARS,"ARS"):null, t.USD?plata(t.USD,"USD"):null].filter(Boolean).join(" + ") || "—";
-function tablaPeriodo(largo, rotulo){
-  const g={}; _costos.forEach(c=>{ const k=c.fecha.slice(0,largo); (g[k]=g[k]||[]).push(c); });
-  const filas=Object.keys(g).sort().reverse();
-  if(!filas.length) return emptyState("Todavía no hay gastos cargados");
-  return `<table><thead><tr><th>${rotulo}</th><th>Pesos</th><th>Dólares</th></tr></thead><tbody>`+filas.map(k=>{
-    const t=sumar(g[k]);
-    const nombre = largo===7 ? new Date(k+"-15T12:00:00").toLocaleDateString("es-AR",{month:"long",year:"numeric"}) : k;
-    return `<tr><td>${nombre}</td><td>${t.ARS?plata(t.ARS,"ARS"):"—"}</td><td>${t.USD?plata(t.USD,"USD"):"—"}</td></tr>`;
-  }).join("")+`</tbody></table>`;
+// Cuota mensual de un gasto; el campo no se amortiza
+const cuota = c => c.tipo==="campo" ? 0 : (Number(c.monto)-Number(c.residual||0))/c.meses;
+// Lo que se imputa al mes n, como filas sumables
+function costoDelMes(n){
+  return _costos.filter(c=>c.tipo!=="campo" && c.desde && n>=mesNum(c.desde) && n<mesNum(c.desde)+c.meses)
+    .map(c=>({moneda:c.moneda, monto:cuota(c), tipo:c.tipo, categoria:c.categoria}));
 }
+function costoDelAnio(a){ const f=[]; for(let n=a*12; n<=Math.min(a*12+11, mesHoy()); n++) f.push(...costoDelMes(n)); return f; }
+const tabla = (cab, filas) => `<table><thead><tr>${cab.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 function pintarCostos(){
-  const hoy=new Date().toLocaleDateString("en-CA");
-  document.getElementById("c-tot").innerHTML=[["Este mes",hoy.slice(0,7)],["Este año",hoy.slice(0,4)],["Histórico",""]]
-    .map(([n,pref])=>`<div><h3>${n}</h3><strong>${totalTxt(sumar(_costos.filter(c=>c.fecha.startsWith(pref))))}</strong></div>`).join("");
-  document.getElementById("c-mes").innerHTML=tablaPeriodo(7,"Mes");
-  document.getElementById("c-anio").innerHTML=tablaPeriodo(4,"Año");
+  const hoy=new Date().toLocaleDateString("en-CA"), mh=mesHoy(), anio=Number(hoy.slice(0,4)), vacio=emptyState("Todavía no hay gastos cargados");
+  const pagado = pref => totalTxt(sumar(_costos.filter(c=>c.fecha.startsWith(pref))));
+  document.getElementById("c-tot").innerHTML=[
+    ["Costo de este mes", totalTxt(sumar(costoDelMes(mh)))],
+    ["Costo de este año", totalTxt(sumar(costoDelAnio(anio)))],
+    ["Plata gastada este mes", pagado(hoy.slice(0,7))],
+    ["Plata gastada este año", pagado(hoy.slice(0,4))]
+  ].map(([n,v])=>`<div><h3>${n}</h3><strong>${v}</strong></div>`).join("");
+
+  const meses=[];
+  for(let n=mh; n>mh-12; n--){
+    const f=costoDelMes(n); if(!f.length) continue;
+    meses.push([mesNombre(n), ...["mensual","anual","inversion"].map(t=>totalTxt(sumar(f.filter(x=>x.tipo===t)))), totalTxt(sumar(f))]);
+  }
+  document.getElementById("c-mes").innerHTML = meses.length ? tabla(["Mes","Gastos del mes","Anuales repartidos","Amortizaciones","Costo total"],meses) : vacio;
+
+  const delAnio=costoDelAnio(anio), cats=[...new Set(delAnio.map(x=>x.categoria))].sort();
+  document.getElementById("c-rubro").innerHTML = cats.length ? tabla(["Categoría","Costo en "+anio], cats.map(k=>[esc(k), totalTxt(sumar(delAnio.filter(x=>x.categoria===k)))])) : vacio;
+
+  const desde=Math.min(anio, ..._costos.map(c=>Number(c.fecha.slice(0,4))), ..._costos.filter(c=>c.desde).map(c=>Number(c.desde.slice(0,4))));
+  const anios=[]; for(let a=anio; a>=desde; a--){ const f=[a, totalTxt(sumar(costoDelAnio(a))), pagado(String(a))]; if(f[1]!=="—"||f[2]!=="—") anios.push(f); }
+  document.getElementById("c-anio").innerHTML = _costos.length ? tabla(["Año","Costo","Plata gastada"],anios) : vacio;
+
+  const inv=_costos.filter(c=>c.tipo==="inversion"||c.tipo==="campo").map(c=>{
+    const m=(v)=>plata(v,c.moneda), det=esc(c.descripcion??c.categoria);
+    if(c.tipo==="campo") return [det, m(c.monto), "No se amortiza", "—", m(c.monto)];
+    if(!c.desde) return [det, m(c.monto), `Sin empezar (${c.meses/12} años) <button type="button" class="c-borrar" onclick="empezarAmortizar('${c.id}')">Empezar este mes</button>`, "—", m(c.monto)];
+    const usados=Math.max(0, Math.min(c.meses, mh-mesNum(c.desde)+1));
+    return [det, m(c.monto), `${c.meses/12} años desde ${mesNombre(mesNum(c.desde))}`, m(cuota(c)), m(Number(c.monto)-cuota(c)*usados)];
+  });
+  document.getElementById("c-inv").innerHTML = inv.length ? tabla(["Bien","Valor de compra","Amortización","Cuota por mes","Valor que queda"],inv) : emptyState("Todavía no hay inversiones cargadas");
+
+  const nombres={mensual:"Mensual",anual:"Anual",inversion:"Inversión",campo:"Campo"};
   document.getElementById("c-lista").innerHTML=_costos.length
-    ? `<table><thead><tr><th>Fecha</th><th>Categoría</th><th>Detalle</th><th>Monto</th><th></th></tr></thead><tbody>`+_costos.map(c=>`<tr><td>${fmtD(c.fecha)}</td><td>${esc(c.categoria)}</td><td>${esc(c.descripcion??"—")}</td><td>${plata(c.monto,c.moneda)}</td><td><button type="button" class="c-borrar" onclick="borrarCosto('${c.id}')">Borrar</button></td></tr>`).join("")+`</tbody></table>`
-    : emptyState("Todavía no hay gastos cargados");
+    ? tabla(["Fecha","Tipo","Categoría","Detalle","Monto",""], _costos.map(c=>[fmtD(c.fecha), nombres[c.tipo], esc(c.categoria), esc(c.descripcion??"—"), plata(c.monto,c.moneda), `<button type="button" class="c-borrar" onclick="borrarCosto('${c.id}')">Borrar</button>`]))
+    : vacio;
 }
 async function guardarCosto(e){
   e.preventDefault();
   const v=id=>document.getElementById(id).value, msg=document.getElementById("c-msg"), btn=e.target.querySelector("button[type=submit]");
+  const tipo=v("c-tipo"), monto=Number(v("c-monto")), pend=tipo==="inversion"&&document.getElementById("c-pend").checked;
+  const meses = tipo==="anual" ? Number(v("c-meses")) : tipo==="inversion" ? Number(v("c-vida"))*12 : 1;
+  const residual = tipo==="inversion" ? Number(v("c-resid")) : 0;
+  const mes = (v("c-desde")||v("c-fecha").slice(0,7)).trim();
+  if(!(meses>=1)){ msg.textContent="Falta la cantidad de meses o los años de vida útil."; return; }
+  if(residual>=monto){ msg.textContent="El valor residual tiene que ser menor que el monto."; return; }
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)){ msg.textContent="Escribí el mes como año-mes, por ejemplo 2026-12."; return; }
   btn.disabled=true;
   try{
-    await sbSocio("costos",{method:"POST",body:JSON.stringify({fecha:v("c-fecha"),categoria:v("c-cat"),descripcion:v("c-desc").trim()||null,monto:Number(v("c-monto")),moneda:v("c-mon")})});
-    document.getElementById("c-desc").value=""; document.getElementById("c-monto").value="";
+    await sbSocio("costos",{method:"POST",body:JSON.stringify({fecha:v("c-fecha"),categoria:v("c-cat"),descripcion:v("c-desc").trim()||null,monto,moneda:v("c-mon"),tipo,meses,residual,desde: pend||tipo==="campo" ? null : mes+"-01"})});
+    ["c-desc","c-monto"].forEach(id=>document.getElementById(id).value="");
+    delete document.getElementById("c-desde").dataset.manual;
     msg.textContent="Gasto guardado.";
     await loadCostos();
   }catch(err){ msg.textContent="No se guardó. Revisá la conexión y volvé a probar."; }
   btn.disabled=false;
+}
+async function empezarAmortizar(id){
+  const c=_costos.find(x=>x.id===id);
+  if(!c || !confirm(`¿Empezar a amortizar "${c.descripcion??c.categoria}" desde este mes?`)) return;
+  try{ await sbSocio(`costos?id=eq.${id}`,{method:"PATCH",body:JSON.stringify({desde:new Date().toLocaleDateString("en-CA").slice(0,7)+"-01"})}); await loadCostos(); }
+  catch(e){ alert("No se pudo guardar. Probá de nuevo."); }
 }
 async function borrarCosto(id){
   const c=_costos.find(x=>x.id===id);
