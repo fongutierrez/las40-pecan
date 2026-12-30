@@ -323,12 +323,15 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
 .costo-form .c-check{flex-direction:row;align-items:center;grid-column:span 2;padding-bottom:10px}.costo-form .c-check input{width:auto}
 .costo-form .c-ayuda{grid-column:1/-1;font-weight:400}
 .costo-form .c-x[hidden]{display:none}
+.costo-form.maq-form{grid-template-columns:1fr 1fr;margin-top:18px}.maq-form p{grid-column:1/-1}.maq-form .ancho{grid-column:span 2}
 .costo-form button{font:700 14px 'Raleway',sans-serif;background:var(--verde);color:#fff;border:none;border-radius:10px;padding:12px;cursor:pointer}
 .costo-form p{grid-column:span 3;font-size:13px}
 .costo-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
 .costo-tot div{background:var(--niebla);color:var(--verde);border-radius:18px;padding:20px}
 .costo-tot h3{font-size:14px}.costo-tot strong{display:block;font-family:var(--display);font-size:clamp(20px,2.6vw,32px);margin-top:6px;overflow-wrap:anywhere}
 #tab-costos .card{margin-bottom:16px}
+.cuadro td,.cuadro thead th{text-align:center;white-space:nowrap}.cuadro th[scope=row]{text-align:left;font-weight:600;background:transparent!important;color:inherit!important}.cuadro th[scope=row]::first-letter{text-transform:uppercase}
+.cuadro td.n1{background:#d9ecc0}.cuadro td.n2{background:#a9d177}.cuadro td.n3{background:#2f7a4f;color:#fff}
 .c-borrar{background:none;border:1px solid #cfd8d1;border-radius:8px;padding:5px 10px;cursor:pointer;font:600 12px 'Raleway',sans-serif;color:#7a3d0c}
 @media(max-width:800px){.costo-form{grid-template-columns:1fr 1fr}.costo-form p,.costo-form .ancho{grid-column:span 2}.costo-form .c-ayuda{grid-column:1/-1}.costo-tot{grid-template-columns:1fr}}
 /* con 8 solapas no entra el cartel de modo admin: el botón "Salir de modo admin" ya lo indica */
@@ -478,7 +481,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
       <select id="fil-mes"><option value="">Todos los meses</option></select>
     </div>
     <div class="card" style="margin-bottom:16px">
-      <div class="card-title">Registros por día — último mes</div>
+      <div class="card-title">Qué se hizo en las últimas 8 semanas</div>
       <div id="chart-a"><div class="sk" style="height:120px"></div></div>
     </div>
     <div class="card">
@@ -539,7 +542,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
     <!-- Control de temporada -->
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)">
       <span style="font-size:12px;color:var(--text2)" id="temporada-info">Temporada</span>
-      <button onclick="cerrarTemporada()" style="font-size:12px;padding:6px 12px;border-radius:var(--radius);border:1px solid var(--yellow);background:var(--yellow-dim);color:var(--yellow);cursor:pointer;font-weight:600">↺ Cerrar temporada / Reiniciar mapa</button>
+      <button id="btn-temporada" onclick="cerrarTemporada()" style="font-size:12px;padding:6px 12px;border-radius:var(--radius);border:1px solid var(--yellow);background:var(--yellow-dim);color:var(--yellow);cursor:pointer;font-weight:600">↺ Cerrar temporada / Reiniciar mapa</button>
       <label style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;cursor:pointer">
         <input type="checkbox" id="ver-historico" onchange="toggleHistorico()"/> Ver histórico completo
       </label>
@@ -687,6 +690,9 @@ const socioSesion = () => { try{ return JSON.parse(sessionStorage.getItem(SOCIO_
 function mostrarSocio(){
   const es = !!socioSesion();
   document.getElementById("nav-costos").style.display = es ? "" : "none";
+  document.getElementById("btn-temporada").style.display = es ? "" : "none";
+  closeMaqPanel(); delete loaded.maquinaria;
+  if(document.getElementById("tab-maquinaria").classList.contains("active")) loadMaquinaria();
   if(!es && document.getElementById("tab-costos").classList.contains("active")) goTab("resumen",document.querySelector(".nav-item"));
 }
 async function authToken(tipo, datos){
@@ -697,14 +703,14 @@ async function authToken(tipo, datos){
 }
 async function sbSocio(ruta, opciones={}, reintento=true){
   const ses = socioSesion(); if(!ses) throw new Error("sin sesión");
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`,{...opciones,headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":`Bearer ${ses.token}`,"Content-Type":"application/json","Prefer":"return=representation"}});
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`,{...opciones,headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":`Bearer ${ses.token}`,"Content-Type":"application/json","Prefer":"return=representation",...opciones.headers}});
   if(res.status===401 && reintento){
     try{ await authToken("refresh_token",{refresh_token:ses.refresh}); }
     catch(e){ cerrarSesion(); throw e; }
     return sbSocio(ruta, opciones, false);
   }
   if(!res.ok) throw new Error(ruta.split("?")[0]+" "+res.status);
-  return res.json();
+  return res.json().catch(()=>null);
 }
 async function loginSocio(){
   const err=document.getElementById("socio-error"), pass=document.getElementById("socio-pass");
@@ -771,6 +777,7 @@ function actualizarModoAdmin(){
 checkAuth();
 actualizarModoAdmin();
 document.getElementById("nav-costos").style.display = socioSesion() ? "" : "none";
+document.getElementById("btn-temporada").style.display = socioSesion() ? "" : "none";
 
 // ============================================================
 // Config
@@ -799,22 +806,6 @@ async function sb(table, params = {}) {
 }
 
 // Escritura (PATCH para actualizar, POST con merge-duplicates para upsert)
-async function sbWrite(table, method, body, params = {}) {
-  const url = new URL(`${SUPABASE_URL}/rest/v1/${table}`);
-  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
-  const res = await fetch(url.toString(), {
-    method,
-    headers:{
-      "apikey":SUPABASE_ANON_KEY,
-      "Authorization":`Bearer ${SUPABASE_ANON_KEY}`,
-      "Content-Type":"application/json",
-      "Prefer":"return=representation,resolution=merge-duplicates"
-    },
-    body: JSON.stringify(body)
-  });
-  if (!res.ok) throw new Error(`${table} ${method} ${res.status}`);
-  return res.json().catch(()=>[]);
-}
 
 // ============================================================
 // Utils
@@ -1058,10 +1049,8 @@ async function loadActividades(){
       if(mv && !diaDe(r)?.startsWith(mv)) return false;
       return true;
     });
-    // Line chart por día
-    const byDay={};
-    filtered.forEach(r=>{ const d=diaDe(r); if(d) byDay[d]=(byDay[d]??0)+1; });
-    document.getElementById("chart-a").innerHTML = lineChart(byDay,"Registros",30,"var(--green)");
+    // El cuadro siempre muestra las últimas semanas: respeta el trabajador, no el mes
+    document.getElementById("chart-a").innerHTML = cuadroTareas(tv ? rows.filter(r=>(r.campos?.trabajador_nombre??"").split(", ").includes(tv)) : rows);
     // Tabla
     document.getElementById("tbl-a").innerHTML = filtered.length
       ? tablaRegistros(filtered.slice(0,200))
@@ -1069,6 +1058,29 @@ async function loadActividades(){
   };
   ftrab.onchange=render; fmes.onchange=render;
   render();
+}
+
+// Una fila por tarea: días de cada semana en que se hizo y cuánto hace de la última vez
+function cuadroTareas(rows){
+  const aDia = iso => Math.round(new Date(iso+"T12:00:00").getTime()/86400000);
+  const hoy = new Date(), hoyN = aDia(hoy.toLocaleDateString("en-CA"));
+  const lunes = hoyN - (hoy.getDay()+6)%7;
+  const semanas = Array.from({length:8},(_,i)=>lunes-7*(7-i));
+  const tareas = {};
+  rows.forEach(r=>{
+    const d=diaDe(r);
+    if(!d || !r.actividad || !esTarea(r) || r.actividad==="sin_clasificar") return;
+    (tareas[r.actividad] ??= new Set()).add(aDia(d));
+  });
+  const lista = Object.entries(tareas).map(([nombre,dias])=>({nombre, dias:[...dias], hace:hoyN-Math.max(...dias)})).sort((a,b)=>b.hace-a.hace);
+  if(!lista.length) return emptyState("Sin tareas registradas");
+  const rotulo = n => new Date(n*86400000).toLocaleDateString("es-AR",{day:"numeric",month:"numeric",timeZone:"UTC"});
+  return `<div class="tbl-wrap"><table class="cuadro"><thead><tr><th>Tarea</th><th>Última vez</th>${semanas.map(n=>`<th>${rotulo(n)}</th>`).join("")}</tr></thead><tbody>`+
+    lista.map(t=>`<tr><th scope="row">${esc(t.nombre.replace(/_/g," "))}</th><td>${t.hace<=0?"hoy":t.hace===1?"ayer":"hace "+t.hace+" días"}</td>${semanas.map(n=>{
+      const k=t.dias.filter(d=>d>=n && d<n+7).length;
+      return `<td class="n${Math.min(k,3)}">${k||""}</td>`;
+    }).join("")}</tr>`).join("")+
+    `</tbody></table></div><p style="font-size:13px;color:var(--text2);margin-top:10px">Cada número es la cantidad de días de esa semana en que se hizo la tarea. La fecha es el lunes. Arriba quedan las que hace más que no se hacen.</p>`;
 }
 
 // ============================================================
@@ -1187,7 +1199,7 @@ let _maqService = [];
 async function loadMaquinaria(){
   const [rows, svcRows, herrRows] = await Promise.all([
     sb("registros_trabajo",{select:"created_at,campos",order:"created_at.desc",limit:"1000"}),
-    sb("maquinaria_service",{select:"maquinaria,fecha_service,tipo_service,proximo_service,notas",order:"fecha_service.desc",limit:"200"}).catch(()=>[]),
+    sb("maquinaria_service",{select:"id,maquinaria,fecha_service,tipo_service,proximo_service,notas,clase",order:"fecha_service.desc",limit:"500"}).catch(()=>[]),
     sb("herramientas",{select:"nombre,estado,nota",order:"nombre.asc"}).catch(()=>[]),
   ]);
 
@@ -1205,8 +1217,8 @@ async function loadMaquinaria(){
   });
 
   // Último service por máquina
-  const lastSvc={};
-  svcRows.forEach(s=>{ if(!lastSvc[s.maquinaria]) lastSvc[s.maquinaria]=s; });
+  const lastSvc={}, lastArr={};
+  svcRows.forEach(s=>{ const m = s.clase==="arreglo" ? lastArr : lastSvc; if(!m[s.maquinaria]) m[s.maquinaria]=s; });
 
   const maquinas=["cuatriciclo","tractor","shaker","yomel","grupo_electrogeno"];
   const herrFallback=["pala_1","pala_2","tijera_1","tijera_2","motosierra_1","motosierra_2","desmalezadora_1","desmalezadora_2","pulverizadora","sopladora"];
@@ -1227,7 +1239,8 @@ async function loadMaquinaria(){
       <div class="equip-last">${last?fmtD(last):"Sin uso registrado"}</div>
       ${last?`<div class="equip-ago">${dias} <span>días atrás</span></div>`:""}
       ${nafta!=null?`<div style="font-size:11px;color:var(--blue);margin-top:4px">${nafta%1===0?nafta:nafta.toFixed(1)} L nafta total</div>`:""}
-      ${svc?`<div style="font-size:10px;color:${svcColor};margin-top:4px">Últ. service: ${fmtD(svc.fecha_service)}</div>`:""}
+      <div style="font-size:12px;color:${svc?svcColor:"var(--text3)"};margin-top:6px">Último service: ${svc?fmtD(svc.fecha_service):"sin cargar"}</div>
+      <div style="font-size:12px;color:var(--text2)">Último arreglo: ${lastArr[name]?fmtD(lastArr[name].fecha_service):"sin cargar"}</div>
       ${next?`<div style="font-size:10px;color:${svcColor}">Próx: ${fmtD(next)}${nextDias!=null?" ("+( nextDias<0?"VENCIDO":nextDias+"d")+")" :""}</div>`:""}
     </div>`;
   };
@@ -1240,7 +1253,7 @@ async function loadMaquinaria(){
     const badge = h.estado
       ? `<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:${rota?'var(--red-dim)':'var(--green-dim)'};color:${rota?'var(--red)':'var(--green)'}">${rota?'ROTA':'ACTIVA'}</span>`
       : "";
-    const btn = h.estado
+    const btn = h.estado && socioSesion()
       ? `<button onclick="toggleHerramienta('${name}','${rota?'activa':'rota'}')" style="margin-top:8px;width:100%;font-size:11px;padding:5px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--card2);color:var(--text);cursor:pointer">${rota?'✓ Marcar activa':'Marcar rota'}</button>`
       : "";
     return `<div class="equip-card" style="${rota?'opacity:.7;border-color:var(--red)':''}">
@@ -1261,50 +1274,74 @@ async function loadMaquinaria(){
 // Cambiar estado de una herramienta (activa ↔ rota) y refrescar
 async function toggleHerramienta(nombre, nuevoEstado){
   try{
-    await sbWrite("herramientas","PATCH",{estado:nuevoEstado,updated_at:new Date().toISOString()},{nombre:`eq.${nombre}`});
+    await sbSocio(`herramientas?nombre=eq.${encodeURIComponent(nombre)}`,{method:"PATCH",body:JSON.stringify({estado:nuevoEstado,updated_at:new Date().toISOString()})});
     await loadMaquinaria();
   }catch(e){ alert("No se pudo cambiar el estado de "+nombre+": "+e.message); }
 }
 
 function openMaqPanel(maquinaria) {
+  const socio = !!socioSesion();
   const rows = _maqService.filter(s=>s.maquinaria===maquinaria)
     .sort((a,b)=>(b.fecha_service??"").localeCompare(a.fecha_service??""));
-  const next = rows[0]?.proximo_service;
+  const next = rows.find(r=>r.clase!=="arreglo")?.proximo_service;
   const nextDias = next ? Math.floor((new Date(next)-Date.now())/86400000) : null;
-  const svcColor = nextDias==null?"var(--text3)":nextDias<0?"var(--red)":nextDias<30?"var(--yellow)":"var(--green)";
+  const nombre = maquinaria.replace(/_/g," ");
 
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
-    <h3 style="font-size:16px;font-weight:700;text-transform:capitalize;color:var(--text)">${maquinaria.replace(/_/g," ")} — Service</h3>
-    <button onclick="closeMaqPanel()" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:24px;line-height:1;padding:0 4px">×</button>
+    <h3 style="font-size:16px;font-weight:700;color:var(--text)">${nombre.charAt(0).toUpperCase()+nombre.slice(1)}: service y arreglos</h3>
+    <button onclick="closeMaqPanel()" aria-label="Cerrar" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:24px;line-height:1;padding:0 4px">×</button>
   </div>`;
-
-  if (next) {
-    h += `<div style="background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
-      <div>
-        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:4px">Próximo service</div>
-        <div style="font-size:20px;font-weight:700;color:${svcColor}">${fmtD(next)}</div>
-      </div>
-      <div style="font-size:13px;font-weight:600;color:${svcColor}">${nextDias<0?"VENCIDO":nextDias===0?"HOY":nextDias+" días"}</div>
-    </div>`;
-  }
-
-  if (!rows.length) {
-    h += `<div style="color:var(--text3);font-size:13px;text-align:center;padding:24px 0">Sin registros de service cargados.</div>`;
-  } else {
-    h += `<div class="card-title" style="margin-bottom:10px">Historial</div>
-    <div class="tbl-wrap"><table>
-      <thead><tr><th>Fecha</th><th>Tipo</th><th>Próximo</th><th>Notas</th></tr></thead>
-      <tbody>${rows.map(r=>`<tr>
+  if(next) h += `<p style="font-size:14px;margin-bottom:14px">Próximo service: <strong>${fmtD(next)}</strong> (${nextDias<0?"vencido":"faltan "+nextDias+" días"})</p>`;
+  h += rows.length
+    ? `<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Qué se hizo</th><th>Próximo</th>${socio?"<th></th>":""}</tr></thead><tbody>${rows.map(r=>`<tr>
         <td style="white-space:nowrap">${fmtD(r.fecha_service)}</td>
-        <td>${esc(r.tipo_service??"—")}</td>
+        <td>${r.clase==="arreglo"?"Arreglo":"Service"}</td>
+        <td>${esc(r.tipo_service??r.notas??"—")}</td>
         <td style="white-space:nowrap">${r.proximo_service?fmtD(r.proximo_service):"—"}</td>
-        <td style="color:var(--text3);max-width:160px">${esc(r.notas??"—")}</td>
-      </tr>`).join("")}</tbody>
-    </table></div>`;
-  }
+        ${socio?`<td><button type="button" class="c-borrar" onclick="borrarService('${r.id}','${maquinaria}')">Borrar</button></td>`:""}
+      </tr>`).join("")}</tbody></table></div>`
+    : `<p style="font-size:13px;color:var(--text3);padding:12px 0">Todavía no hay service ni arreglos cargados.</p>`;
+
+  h += socio ? `<form class="costo-form maq-form" onsubmit="guardarService(event,'${maquinaria}')">
+      <label>Tipo<select id="s-clase" onchange="claseService()"><option value="service">Service</option><option value="arreglo">Arreglo</option></select></label>
+      <label>Fecha<input type="date" id="s-fecha" required value="${new Date().toLocaleDateString("en-CA")}"></label>
+      <label class="ancho">Qué se hizo<input type="text" id="s-det" maxlength="200" required></label>
+      <label id="s-prox-l">Próximo service<input type="date" id="s-prox"></label>
+      <label>Costo (opcional)<input type="number" id="s-monto" min="0" step="0.01"></label>
+      <label>Moneda<select id="s-mon"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+      <label>Se reparte en (meses)<input type="number" id="s-meses" min="1" max="60" value="12"></label>
+      <button type="submit">Guardar</button>
+      <p id="s-msg" role="status">El costo se suma solo a la solapa Costos.</p>
+    </form>`
+    : `<p style="font-size:13px;color:var(--text3);margin-top:14px">Para cargar un service o un arreglo hay que entrar como socio.</p>`;
 
   document.getElementById("maq-modal-body").innerHTML = h;
   document.getElementById("maq-modal").classList.add("open");
+}
+function claseService(){
+  const arreglo = document.getElementById("s-clase").value==="arreglo";
+  document.getElementById("s-meses").value = arreglo ? 1 : 12;
+  document.getElementById("s-prox-l").style.display = arreglo ? "none" : "";
+}
+async function recargarMaquina(maquinaria){
+  delete loaded.costos;
+  await loadMaquinaria();
+  openMaqPanel(maquinaria);
+}
+async function guardarService(e, maquinaria){
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value, btn=e.target.querySelector("button[type=submit]");
+  btn.disabled=true;
+  try{
+    const clase=v("s-clase");
+    await sbSocio("rpc/registrar_service",{method:"POST",body:JSON.stringify({p_maquinaria:maquinaria,p_clase:clase,p_fecha:v("s-fecha"),p_detalle:v("s-det").trim(),p_proximo:clase==="service"&&v("s-prox")?v("s-prox"):null,p_monto:Number(v("s-monto")||0),p_moneda:v("s-mon"),p_meses:Number(v("s-meses")||1)})});
+    await recargarMaquina(maquinaria);
+  }catch(err){ document.getElementById("s-msg").textContent="No se guardó. Revisá la conexión y volvé a probar."; btn.disabled=false; }
+}
+async function borrarService(id, maquinaria){
+  if(!confirm("¿Borrar este registro? Si tenía un costo, también se borra de Costos.")) return;
+  try{ await sbSocio(`maquinaria_service?id=eq.${id}`,{method:"DELETE"}); await recargarMaquina(maquinaria); }
+  catch(e){ alert("No se pudo borrar. Probá de nuevo."); }
 }
 
 function closeMaqPanel() {
@@ -1523,7 +1560,7 @@ async function cerrarTemporada(){
   if(!confirm("¿Cerrar la temporada y reiniciar el mapa?\n\nEl mapa va a quedar en gris (sin actividad reciente), pero TODO lo hecho se conserva en la base. Lo podés volver a ver tildando 'Ver histórico completo'.")) return;
   const hoy = new Date().toLocaleDateString("en-CA");
   try{
-    await sbWrite("app_config","POST",{clave:"temporada_corte",valor:hoy,updated_at:new Date().toISOString()});
+    await sbSocio("app_config",{method:"POST",headers:{"Prefer":"return=representation,resolution=merge-duplicates"},body:JSON.stringify({clave:"temporada_corte",valor:hoy,updated_at:new Date().toISOString()})});
     _mVerHistorico = false;
     await loadMonte();
     alert("Temporada cerrada. El mapa se reinició desde hoy ("+hoy+").");
