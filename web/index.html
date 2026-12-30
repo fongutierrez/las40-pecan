@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Las 40 · Nuez Pecan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700&family=Zalando+Sans+SemiExpanded:wght@500;600;700&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -171,116 +171,137 @@ select{background:var(--card2);color:var(--text);border:1px solid var(--border);
 #overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
 
 /* ===== Las 40: identidad ===== */
-:root{--monte:#17351f;--hoja:#3f7d2c;--cascara:#7a4b26;--naranja:#e8761c;--niebla:#f2f4ef;
- --bg:#fff;--sidebar:#fff;--card:#fff;--card2:var(--niebla);--border:#dfe4da;--border2:#c9d1c2;
- --text:#17261b;--text2:#46554a;--text3:#6b776d;--green:#3f7d2c;--amber:#e8761c;--radius:6px;
- --display:'Outfit','Segoe UI',sans-serif}
-body{font-family:'Mulish','Segoe UI',sans-serif;font-size:15px;display:block;background:#fff}
-h1,h2,.card-title,.kpi-val{font-family:var(--display);letter-spacing:-.015em}
-#sidebar{position:sticky;top:0;width:100%;height:76px;flex-direction:row;align-items:center;gap:28px;padding:0 max(24px,calc((100% - 1240px)/2));background:#fff;border:none;border-bottom:1px solid var(--border);z-index:100}
+:root{--verde:#124733;--lima:#d7ffa6;--acento:#d0f921;--crema:#f9f9f9;--monte:#124733;--hoja:#3f7d2c;--naranja:#d0f921;--niebla:#f1f5ee;
+ --bg:#fff;--sidebar:#124733;--card:#fff;--card2:#f1f5ee;--border:#dde5df;--border2:#bccbc1;
+ --text:#1d2b24;--text2:#4f5a54;--text3:#6d776f;--green:#2f7a4f;--amber:#d0f921;--radius:10px;
+ --display:'Zalando Sans SemiExpanded','Arial',sans-serif}
+body{font-family:'Raleway','Segoe UI',sans-serif;font-variant-numeric:lining-nums;font-size:17px;font-weight:500;display:block;background:#fff}
+h1,h2,.card-title,.kpi-val{font-family:var(--display);letter-spacing:-.005em}
+#main{margin:0;min-height:0;overflow-x:clip}
+#sidebar{position:sticky;top:0;width:100%;height:84px;flex-direction:row;align-items:center;gap:36px;padding:0 max(24px,calc((100% - 1240px)/2));background:var(--verde);border:none;color:#fff;z-index:100}
 .sb-logo{border:none;padding:0;gap:10px;flex-shrink:0}
-.sb-logo-icon{width:40px;height:40px;border-radius:50%;background:var(--monte);color:#fff}
-.sb-logo-text h2{font-family:var(--display);font-size:24px;font-weight:700;color:var(--monte);line-height:1}
-.sb-logo-text p{font-size:12px;color:var(--text3)}
-nav{display:flex;gap:22px;padding:0;align-self:stretch;overflow-x:auto;flex:1}
-.nav-item{width:auto;margin:0;padding:0;border:none;border-bottom:3px solid transparent;border-top:3px solid transparent;border-radius:0;font:600 15px var(--display);color:var(--text2);white-space:nowrap}
+.sb-logo-icon{width:42px;height:42px;border-radius:50%;background:var(--lima);color:var(--verde)}
+.sb-logo-text h2{font-size:24px;font-weight:700;color:#fff;line-height:1}
+.sb-logo-text p{font-size:13px;color:#b9d2c5}
+nav{display:flex;gap:24px;padding:0;align-self:stretch;overflow-x:auto;flex:1}
+.nav-item{width:auto;margin:0;padding:0;border:none;border-top:4px solid transparent;border-bottom:4px solid transparent;border-radius:0;font:500 16px 'Raleway',sans-serif;color:#fff;white-space:nowrap}
 .nav-item svg{display:none}
-.nav-item:hover{background:none;color:var(--monte)}
-.nav-item.active{background:none;color:var(--monte);border-bottom-color:var(--naranja)}
+.nav-item:hover{background:none;color:var(--acento)}
+.nav-item.active{background:none;color:var(--acento);border-bottom-color:var(--acento)}
 .sb-footer{display:flex;align-items:center;gap:8px;border:none;padding:0}
 #last-upd,#auto-refresh-countdown{display:none}
-#refresh-btn,#admin-btn,#logout-btn,#admin-badge{width:auto!important;margin:0!important;padding:8px 14px!important;border-radius:999px!important;font:600 13px var(--display)!important;white-space:nowrap}
-#refresh-btn{background:var(--monte);color:#fff;border:none}
-#admin-btn,#logout-btn{background:#fff!important;color:var(--text2)!important;border:1px solid var(--border2)!important}
-#main{margin:0;min-height:0}
-.tab-panel{width:100%;max-width:1288px;margin:0 auto;padding:0 24px 56px}
+#refresh-btn,#admin-btn,#logout-btn,#admin-badge{width:auto!important;margin:0!important;padding:9px 14px!important;border-radius:10px!important;font:700 13px 'Raleway',sans-serif!important;white-space:nowrap}
+#refresh-btn{background:var(--acento);color:var(--verde);border:none}
+#admin-btn,#logout-btn{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important}
+.tab-panel{width:100%;max-width:1288px;margin:0 auto;padding:0 24px 72px}
 
 /* portada */
-#tab-resumen{max-width:none;padding:0 0 56px}
+#tab-resumen{max-width:none;padding:0}
 #tab-resumen>*{margin-left:max(24px,calc((100% - 1240px)/2));margin-right:max(24px,calc((100% - 1240px)/2))}
-#tab-resumen>.hero{margin:0;min-height:min(66vh,600px);display:flex;align-items:flex-end;padding:40px max(24px,calc((100% - 1240px)/2)) 120px;color:#fff;border-radius:0;background:linear-gradient(0deg,rgba(12,30,17,.86) 0%,rgba(12,30,17,.35) 55%,rgba(12,30,17,0) 80%),url("https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg") center 55%/cover,var(--monte)}
-.hero h1{font-size:clamp(40px,6.4vw,88px);font-weight:600;line-height:1;margin-bottom:16px;max-width:14ch;text-wrap:balance}
-.hero p{font-size:18px}
-.hero-date{margin-top:4px;font-size:14px;opacity:.85}
-#tab-resumen>#reminders-r{margin-top:22px}
-#tab-resumen>.kpi-grid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:-68px;margin-bottom:64px;padding:26px 8px;background:#fff;border-radius:10px;box-shadow:0 18px 44px rgba(15,40,22,.14)}
-#tab-resumen>#reminders-r:not(:empty)+.kpi-grid{margin-top:12px}
-.kpi{background:#fff;border:1px solid var(--border);border-radius:10px;color:var(--text);padding:20px}
+#tab-resumen>.hero{margin:0;min-height:calc(100vh - 84px);max-height:760px;display:flex;align-items:flex-end;padding:40px max(24px,calc((100% - 1240px)/2)) 72px;color:#fff;border-radius:0;background:linear-gradient(0deg,rgba(8,30,20,.82),rgba(8,30,20,.15) 60%),url("https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg") center 55%/cover,var(--verde)}
+.hero h1{font-size:clamp(36px,5vw,68px);font-weight:600;line-height:1.08;margin-bottom:18px;max-width:17ch;text-wrap:balance}
+.hero p{font-size:19px;font-weight:600}
+.hero-date{margin-top:2px;font-size:15px!important;font-weight:500!important;opacity:.9}
+#tab-resumen>#reminders-r{margin-top:28px}
+.titulo{font-size:clamp(27px,3vw,36px);font-weight:700;color:var(--verde);line-height:1.15}
+#tab-resumen>.titulo{margin-top:80px;margin-bottom:28px}
+
+/* cifras en bloques */
+#tab-resumen>.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:0;margin-bottom:0}
+.kpi{border:none;border-radius:18px;padding:28px 22px;background:var(--niebla);color:var(--verde);text-align:center}
 .kpi::after{display:none}
-.kpi-label{font-size:13px;font-weight:600;color:var(--text3);text-transform:none;letter-spacing:0}
-.kpi-val,.kpi.g .kpi-val,.kpi.b .kpi-val,.kpi.y .kpi-val,.kpi.r .kpi-val{color:var(--monte);font-size:38px!important;font-weight:600;line-height:1.15}
-.kpi-sub{font-size:13px;color:var(--text3)}
-#tab-resumen .kpi{border:none;border-left:1px solid var(--border);border-radius:0;padding:0 22px}
-#tab-resumen .kpi:first-child{border-left:none}
+.kpi.g{background:var(--verde);color:#fff}.kpi.y{background:var(--lima);color:var(--verde)}.kpi.b{background:var(--niebla);color:var(--verde)}.kpi.r{background:#fdecd8;color:#7a3d0c}
+.kpi .kpi-val,.kpi.g .kpi-val,.kpi.b .kpi-val,.kpi.y .kpi-val,.kpi.r .kpi-val{color:inherit;font-size:46px!important;font-weight:700;line-height:1.1;margin:6px 0}
+.kpi-label,.kpi-sub{color:inherit;opacity:1;font-size:15px;font-weight:600;text-transform:none;letter-spacing:0}
+#tab-resumen .kpi{min-height:190px;display:flex;flex-direction:column;justify-content:center}
 #tab-resumen .kpi.r{display:none}
-#tab-resumen #k-act,#tab-resumen #k-last{font-size:28px!important;padding:0!important}
+#tab-resumen .kpi:nth-child(1){background:var(--verde);color:#fff}
+#tab-resumen .kpi:nth-child(2){background:var(--lima);color:var(--verde)}
+#tab-resumen .kpi:nth-child(3){background:var(--niebla);color:var(--verde)}
+#tab-resumen .kpi:nth-child(5){background:#e9e1cf;color:#4a3618}
+#tab-resumen #k-act,#tab-resumen #k-last{font-size:30px!important;padding:0!important}
 #k-act::first-letter{text-transform:uppercase}
 
-/* las filas del monte */
-.filas-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:18px}
-.filas-head h2{font-size:clamp(28px,3.4vw,40px);font-weight:600;color:var(--monte);line-height:1.05}
-.filas-head p{color:var(--text2);max-width:52ch}
-.leyenda-var{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text2)}
-.leyenda-var i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
-#filas{display:grid;grid-template-columns:repeat(25,1fr);gap:4px;align-items:end;height:230px;margin-bottom:64px}
-#filas button{border:none;background:none;padding:0;cursor:pointer;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:6px;font:600 12px var(--display);color:var(--text3)}
-#filas button span{display:block;border-radius:99px 99px 2px 2px;transition:filter .15s}
+/* mosaico */
+.mosaico{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:230px 230px;gap:18px}
+.filas-head{margin-top:80px}
+.mosaico button{position:relative;border:none;border-radius:18px;cursor:pointer;background:var(--img) center/cover,var(--verde);display:flex;align-items:flex-end;padding:20px;text-align:left;color:#fff;overflow:hidden}
+.mosaico button::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(8,30,20,.85))}
+.mosaico button span{position:relative;font:600 22px var(--display)}
+.mosaico button:first-child{grid-row:span 2}
+.mosaico button:hover span,.mosaico button:focus-visible span{color:var(--acento)}
+
+/* filas */
+.filas-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.filas-head p{color:var(--text2);max-width:56ch;margin-top:8px}
+.leyenda-var{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--text2)}
+.leyenda-var i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+#filas{display:grid;grid-template-columns:repeat(25,1fr);gap:6px;align-items:end;height:260px;margin-top:28px;margin-bottom:80px}
+#filas button{border:none;background:none;padding:0;cursor:pointer;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;font:600 13px var(--display);color:var(--text3)}
+#filas button span{display:block;border-radius:8px;transition:filter .15s}
 #filas button:hover span,#filas button:focus-visible span{filter:brightness(.75)}
-#filas button:hover,#filas button:focus-visible{color:var(--monte)}
 
-/* foto + texto, alternados */
-.franja{display:grid;grid-template-columns:1.25fr 1fr;background:var(--niebla);border-radius:12px;overflow:hidden;margin-bottom:20px}
-.franja .foto{min-height:300px;background:var(--img) center/cover,var(--hoja)}
-.franja div+div{padding:40px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px}
-.franja:nth-of-type(even) .foto{order:2;background-size:175%;background-position:82% 52%}
-.franja h2{font-size:32px;font-weight:600;color:var(--monte);line-height:1.1}
-.franja p{color:var(--text2);max-width:40ch}
-.franja button{font:600 14px var(--display);background:var(--monte);color:#fff;border:none;border-radius:999px;padding:11px 22px;cursor:pointer}
-.franja button:hover{background:var(--hoja)}
-#tab-resumen>.two-col{margin-top:52px}
+/* banda verde a todo el ancho */
+#tab-resumen>.banda{margin:0;background:var(--verde);padding:64px max(24px,calc((100% - 1240px)/2)) 72px}
+.banda>.titulo{color:var(--lima);margin-bottom:28px}
+.banda .card{border:none;border-radius:18px}
 
-/* resto */
-.card{border:1px solid var(--border);border-radius:10px;box-shadow:none}
-.card-title{font-size:22px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--monte)}
-th{text-transform:none;letter-spacing:0;font-size:13px}
+/* interiores */
+.card{background:#fff;border:none;border-top:3px solid var(--verde);border-radius:0;box-shadow:none;padding:22px 0;margin-bottom:28px}
+.banda .card{padding:26px;margin-bottom:18px;border-top:none}
+.card-title{font-size:22px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--verde)}
+table{font-size:15px}
+th{background:var(--lima);color:var(--verde);text-transform:none;letter-spacing:0;font-size:14px;font-weight:700;border:none}
+td{border-color:var(--border)}
+th,td{padding:13px 14px}
+tbody tr:nth-child(even) td{background:var(--crema)}
 tbody tr:hover td{background:var(--niebla)}
-.page-header{margin:0 0 28px;padding:30px 0 18px;border-bottom:1px solid var(--border)}
-.page-header h1{font-size:clamp(34px,4.4vw,56px);font-weight:600;color:var(--monte);line-height:1.05}
-#monte-map-area{background:var(--niebla)}
+.page-header{border:none;margin:0 calc(50% - 50vw) 40px;padding:64px calc(50vw - 50%) 52px;background:var(--verde);color:#fff;border-radius:0}
+.page-header h1{font-size:clamp(36px,5vw,64px);font-weight:600;color:var(--lima);line-height:1.1}
+.page-header p,.page-header span{color:#fff!important;font-size:18px}
+select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
+.zoom-btn{border-radius:10px}
+#monte-layers button{font-family:'Raleway',sans-serif!important;font-weight:700;border-radius:10px!important}
+#monte-map-area{background:var(--niebla);border-radius:18px}
 #monte-tooltip{background:#fff;box-shadow:0 6px 20px rgba(15,40,22,.18)}
-#login-screen{justify-content:flex-start;background:var(--monte) url("https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg") center/cover}
-.login-box{height:100%;width:440px;max-width:100%;border:none;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:40px 52px;background:#fff}
-.login-logo{background:var(--monte);color:#fff;border-radius:50%;margin:0 auto 16px}
-.login-box h1{font-size:34px;color:var(--monte)}
-.login-box button{background:var(--monte);color:#fff;border-radius:999px;font:600 15px var(--display)}
-.credits{background:var(--monte);color:#c5d6c8;padding:36px 24px;font-size:12px;text-align:center}
-#sb-toggle{background:var(--monte);color:#fff;border:none}
+#login-screen{justify-content:flex-start;background:var(--verde) url("https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg") center/cover}
+.login-box{height:100%;width:460px;max-width:100%;border:none;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:40px 52px;background:var(--verde);color:#fff}
+.login-box h1{font-size:34px;color:var(--lima)}.login-box p{color:#fff}
+.login-logo{background:var(--lima);color:var(--verde);border-radius:50%;margin:0 auto 16px}
+.login-box button{background:var(--acento);color:var(--verde);border-radius:10px;font:700 16px 'Raleway',sans-serif}
+.credits{background:#0c3224;color:#b9d2c5;padding:36px 24px;font-size:13px;text-align:center}
+#sb-toggle{background:var(--acento);color:var(--verde);border:none}
 .two-col>*,.tab-panel>*{min-width:0}
 #chart-r svg,#chart-a svg{max-width:100%;height:auto}
-@media(min-width:1101px) and (max-width:1340px){
-  #sidebar{gap:16px}nav{gap:14px}.nav-item{font-size:14px}.sb-logo-text p{display:none}
-  #refresh-btn,#admin-btn,#logout-btn{font-size:12px!important;padding:7px 10px!important}
+@media(min-width:1101px) and (max-width:1360px){
+  #sidebar{gap:18px;padding:0 20px}nav{gap:15px}.nav-item{font-size:14px}.sb-logo-text p{display:none}
+  #refresh-btn,#admin-btn,#logout-btn{font-size:12px!important;padding:7px 9px!important}
 }
 @media(max-width:1100px){
   #sb-toggle{display:flex}
-  #sidebar{position:fixed;left:0;width:250px;height:100vh;flex-direction:column;align-items:stretch;gap:12px;padding:64px 18px 18px;border-right:1px solid var(--border);transform:translateX(-100%);overflow-y:auto}
+  #sidebar{position:fixed;left:0;width:260px;height:100vh;flex-direction:column;align-items:stretch;gap:12px;padding:64px 18px 18px;transform:translateX(-100%);overflow-y:auto}
   #sidebar.open{transform:none}
   nav{flex-direction:column;gap:4px;align-self:auto}
-  .nav-item{padding:8px 12px;text-align:left;border:none;border-left:3px solid transparent}
-  .nav-item.active{border-left-color:var(--naranja)}
+  .nav-item{padding:8px 12px;text-align:left;border:none;border-left:4px solid transparent}
+  .nav-item.active{border-left-color:var(--acento)}
   .sb-footer{flex-direction:column;align-items:stretch}
-  .tab-panel{padding:56px 14px 40px}
-  #tab-resumen{padding:0 0 40px}
-  #tab-resumen>*{margin-left:14px;margin-right:14px}
-  #tab-resumen>.hero{margin:0;min-height:460px;padding:70px 20px 100px}
-  #tab-resumen>.kpi-grid{grid-template-columns:repeat(2,1fr);row-gap:20px;margin-top:-60px;margin-bottom:44px;padding:20px 4px}
-  #tab-resumen .kpi{padding:0 14px}
-  #tab-resumen .kpi:nth-child(odd){border-left:none}
-  #tab-resumen #k-act,#tab-resumen #k-last,#tab-resumen .kpi-val{font-size:24px!important}
-  #filas{gap:2px;height:170px;font-size:10px;margin-bottom:44px}
-  #filas button{font-size:10px}
-  .franja{grid-template-columns:1fr}.franja .foto{min-height:190px}
-  .franja:nth-of-type(even) .foto{order:0}.franja div+div{padding:24px}
+  .tab-panel{padding:0 16px 48px}
+  #tab-resumen{padding:0}
+  #tab-resumen>*{margin-left:16px;margin-right:16px}
+  #tab-resumen>.hero{margin:0;min-height:560px;padding:70px 20px 40px}
+  #tab-resumen>.titulo{margin-top:52px}
+  #tab-resumen>.kpi-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  #tab-resumen .kpi{min-height:150px;padding:18px 10px}
+  #tab-resumen #k-act,#tab-resumen #k-last{font-size:22px!important}
+  #tab-resumen .kpi-val{font-size:34px!important}
+  .mosaico{grid-template-columns:1fr 1fr;grid-template-rows:200px 140px 140px;gap:10px}
+  .mosaico button:first-child{grid-column:span 2;grid-row:auto}
+  .filas-head{margin-top:52px}
+  .mosaico button span{font-size:17px}
+  #filas{gap:2px;height:170px;margin-bottom:52px}#filas button{font-size:10px}#filas button span{border-radius:3px}
+  #tab-resumen>.banda{margin:0;padding:44px 16px 48px}
+  .banda .card{padding:18px 14px}
+  .page-header{padding-top:72px;padding-bottom:32px}
 }
 </style>
 </head>
@@ -373,6 +394,7 @@ tbody tr:hover td{background:var(--niebla)}
       </div>
     </div>
     <div id="reminders-r"></div>
+    <h2 class="titulo">Las 40 en números</h2>
     <div class="kpi-grid">
       <div class="kpi b"><div class="kpi-label">Registros esta semana</div><div class="kpi-val" id="k-semana">—</div><div class="kpi-sub">últimos 7 días</div></div>
       <div class="kpi g"><div class="kpi-label">Actividad más frecuente</div><div class="kpi-val" id="k-act" style="font-size:16px;padding-top:6px">—</div><div class="kpi-sub" id="k-act-sub"></div></div>
@@ -380,11 +402,12 @@ tbody tr:hover td{background:var(--niebla)}
       <div class="kpi r"><div class="kpi-label">Sin clasificar</div><div class="kpi-val" id="k-nc">—</div><div class="kpi-sub">pendientes de revisión</div></div>
       <div class="kpi g"><div class="kpi-label">Kg cosechados</div><div class="kpi-val" id="k-kg">—</div><div class="kpi-sub">temporada 2026</div></div>
     </div>
-    <section><div class="filas-head"><div><h2>Las filas del monte</h2><p>Cada barra es una fila, de la X a la A, con su altura según la cantidad de plantas. Tocá una para ir al mapa.</p></div>
-      <div class="leyenda-var"><span><i style="background:#17351f"></i>Pawnee</span><span><i style="background:#3f7d2c"></i>Desirable</span><span><i style="background:#8fb23f"></i>Sumner</span><span><i style="background:#7a4b26"></i>Forkert</span></div></div></section>
+    <h2 class="titulo">El campo</h2>
+    <div class="mosaico"><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg')" onclick="goTab('actividades',document.querySelectorAll('.nav-item')[1])"><span>El trabajo</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg')" onclick="goTab('monte',document.querySelectorAll('.nav-item')[4])"><span>El monte</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Pecan_Groves_La_Luz_New_Mexico.jpg/1920px-Pecan_Groves_La_Luz_New_Mexico.jpg')" onclick="goTab('clima',document.querySelectorAll('.nav-item')[2])"><span>El clima</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg')" onclick="goTab('maquinaria',document.querySelectorAll('.nav-item')[3])"><span>Las máquinas</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg')" onclick="goTab('productos',document.querySelectorAll('.nav-item')[6])"><span>Los productos</span></button></div>
+    <section><div class="filas-head"><div><h2 class="titulo">Las filas del monte</h2><p>Cada barra es una fila, de la X a la A, con su altura según la cantidad de plantas. Tocá una para ir al mapa.</p></div>
+      <div class="leyenda-var"><span><i style="background:#124733"></i>Pawnee</span><span><i style="background:#2f7a4f"></i>Desirable</span><span><i style="background:#8fb23f"></i>Sumner</span><span><i style="background:#7a4b26"></i>Forkert</span></div></div></section>
     <div id="filas"></div>
-    <section class="franja"><div class="foto" style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg')"></div><div><h2>El trabajo del día</h2><p>Quién hizo qué, en qué filas y cuándo, desde junio.</p><button onclick="goTab('actividades',document.querySelectorAll('.nav-item')[1])">Ver actividades</button></div></section>
-    <section class="franja"><div class="foto" style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Pecan_Groves_La_Luz_New_Mexico.jpg/1920px-Pecan_Groves_La_Luz_New_Mexico.jpg')"></div><div><h2>Lluvia y temperatura</h2><p>Lo que anotan en el campo, mes por mes, junto a los días trabajados.</p><button onclick="goTab('clima',document.querySelectorAll('.nav-item')[2])">Ver clima</button></div></section>
+    <div class="banda"><h2 class="titulo">Lo último en el campo</h2>
     <div class="two-col">
       <div class="card">
         <div class="card-title">Actividades — últimos 30 días</div>
@@ -402,6 +425,7 @@ tbody tr:hover td{background:var(--niebla)}
     <div class="card">
       <div class="card-title">Clima — últimos 60 días</div>
       <div id="chart-climo"><div class="sk" style="height:300px"></div></div>
+    </div>
     </div>
   </div>
 
@@ -1173,7 +1197,7 @@ const M_MONTE = new Set([
   ),
 ]);
 
-const M_VAR_FILL = {pawnee:"#17351f",desirable:"#3f7d2c",sumner:"#8fb23f",forkert:"#7a4b26"};
+const M_VAR_FILL = {pawnee:"#124733",desirable:"#2f7a4f",sumner:"#8fb23f",forkert:"#7a4b26"};
 const M_ACT_STROKE = {
   poda:"#8e4fb8",
   fumigacion_zinc:"#e8701a",fumigacion_cobre:"#e8701a",fumigacion_glifosato:"#e8701a",
@@ -2101,7 +2125,7 @@ function emptyState(msg){
 // Init
 // ============================================================
 (function pintarFilas(){
-  const color={pawnee:"#17351f",desirable:"#3f7d2c",sumner:"#8fb23f",forkert:"#7a4b26"};
+  const color={pawnee:"#124733",desirable:"#2f7a4f",sumner:"#8fb23f",forkert:"#7a4b26"};
   const datos=[...M_COLS].reverse().map(col=>{
     let n=0;
     for(let f=1;f<=186;f++){ if(f>M_MAX_FILA_VIEJO[col] && f<101) continue; if(!mEsCeldaInvalida(col,f)) n++; }
