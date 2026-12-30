@@ -198,13 +198,23 @@ nav{display:flex;gap:24px;padding:0;align-self:stretch;overflow-x:auto;flex:1}
 /* portada */
 #tab-resumen{max-width:none;padding:0}
 #tab-resumen>*{margin-left:max(24px,calc((100% - 1240px)/2));margin-right:max(24px,calc((100% - 1240px)/2))}
-#tab-resumen>.hero{margin:0;min-height:calc(100vh - 84px);max-height:760px;display:flex;align-items:flex-end;padding:40px max(24px,calc((100% - 1240px)/2)) 72px;color:#fff;border-radius:0;background:linear-gradient(0deg,rgba(8,30,20,.82),rgba(8,30,20,.15) 60%),url("https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg") center 55%/cover,var(--verde)}
+#tab-resumen>.hero{margin:0;min-height:min(46vh,440px);display:flex;align-items:flex-end;padding:40px max(24px,calc((100% - 1240px)/2)) 72px;color:#fff;border-radius:0;background:linear-gradient(0deg,rgba(8,30,20,.82),rgba(8,30,20,.15) 60%),url("https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg") center 55%/cover,var(--verde)}
 .hero h1{font-size:clamp(36px,5vw,68px);font-weight:600;line-height:1.08;margin-bottom:18px;max-width:17ch;text-wrap:balance}
 .hero p{font-size:19px;font-weight:600}
 .hero-date{margin-top:2px;font-size:15px!important;font-weight:500!important;opacity:.9}
 #tab-resumen>#reminders-r{margin-top:28px}
+.decide{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:900px){.decide{grid-template-columns:repeat(2,1fr);gap:12px}}
+.decide button{border:none;border-radius:18px;padding:24px 20px;text-align:left;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;gap:8px;justify-content:flex-start;background:var(--niebla);color:var(--verde)}
+.decide button:nth-child(1){background:var(--verde);color:#fff}
+.decide button:nth-child(2){background:var(--lima)}
+.decide h3{font-size:15px;font-weight:700}
+.decide strong{font-family:var(--display);font-size:clamp(30px,3.4vw,46px);line-height:1.1;font-weight:700}
+.decide p{font-size:13px;line-height:1.45;font-weight:500}
+.decide-nota{font-size:13px;color:#4c5c52;margin-top:14px}
 .titulo{font-size:clamp(27px,3vw,36px);font-weight:700;color:var(--verde);line-height:1.15}
 #tab-resumen>.titulo{margin-top:80px;margin-bottom:28px}
+#tab-resumen>.hero+#reminders-r+.titulo{margin-top:36px}
 
 /* cifras en bloques */
 #tab-resumen>.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:0;margin-bottom:0}
@@ -394,14 +404,14 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
       </div>
     </div>
     <div id="reminders-r"></div>
-    <h2 class="titulo">Las 40 en números</h2>
-    <div class="kpi-grid">
-      <div class="kpi b"><div class="kpi-label">Registros esta semana</div><div class="kpi-val" id="k-semana">—</div><div class="kpi-sub">últimos 7 días</div></div>
-      <div class="kpi g"><div class="kpi-label">Actividad más frecuente</div><div class="kpi-val" id="k-act" style="font-size:16px;padding-top:6px">—</div><div class="kpi-sub" id="k-act-sub"></div></div>
-      <div class="kpi y"><div class="kpi-label">Último registro</div><div class="kpi-val" id="k-last" style="font-size:18px;padding-top:4px">—</div><div class="kpi-sub" id="k-last-sub"></div></div>
-      <div class="kpi r"><div class="kpi-label">Sin clasificar</div><div class="kpi-val" id="k-nc">—</div><div class="kpi-sub">pendientes de revisión</div></div>
-      <div class="kpi g"><div class="kpi-label">Kg cosechados</div><div class="kpi-val" id="k-kg">—</div><div class="kpi-sub">temporada 2026</div></div>
+    <h2 class="titulo">Qué mirar hoy</h2>
+    <div class="decide">
+      <button onclick="goTab('monte',document.querySelectorAll('.nav-item')[4])"><h3>Filas sin fumigar</h3><strong id="d-fum">—</strong><p id="d-fum-sub">hace más de 30 días</p></button>
+      <button onclick="goTab('monte',document.querySelectorAll('.nav-item')[4])"><h3>Filas sin cortar el pasto</h3><strong id="d-pasto">—</strong><p id="d-pasto-sub">hace más de 30 días</p></button>
+      <button onclick="goTab('clima',document.querySelectorAll('.nav-item')[2])"><h3>Lluvia en 30 días</h3><strong id="d-lluvia">—</strong><p id="d-lluvia-sub"></p></button>
+      <button onclick="goTab('actividades',document.querySelectorAll('.nav-item')[1])"><h3>Último reporte</h3><strong id="d-rep">—</strong><p id="d-rep-sub"></p></button>
     </div>
+    <p class="decide-nota">Una fila cuenta como hecha cuando se trabajó al menos la mitad de sus plantas. <span id="d-pend"></span></p>
     <h2 class="titulo">El campo</h2>
     <div class="mosaico"><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg')" onclick="goTab('actividades',document.querySelectorAll('.nav-item')[1])"><span>El trabajo</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg')" onclick="goTab('monte',document.querySelectorAll('.nav-item')[4])"><span>El monte</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Pecan_Groves_La_Luz_New_Mexico.jpg/1920px-Pecan_Groves_La_Luz_New_Mexico.jpg')" onclick="goTab('clima',document.querySelectorAll('.nav-item')[2])"><span>El clima</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg')" onclick="goTab('maquinaria',document.querySelectorAll('.nav-item')[3])"><span>Las máquinas</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg')" onclick="goTab('productos',document.querySelectorAll('.nav-item')[6])"><span>Los productos</span></button></div>
     <section><div class="filas-head"><div><h2 class="titulo">Las filas del monte</h2><p>Cada barra es una fila, de la X a la A, con su altura según la cantidad de plantas. Tocá una para ir al mapa.</p></div>
@@ -810,42 +820,63 @@ async function loadTab(tab){
 // ============================================================
 // RESUMEN
 // ============================================================
+function plantasPorFila(col){
+  const lista=[];
+  for(let f=1;f<=186;f++){ if(f>M_MAX_FILA_VIEJO[col] && f<101) continue; if(!mEsCeldaInvalida(col,f)) lista.push(f); }
+  return lista;
+}
+// monte: [columna, fila, actividad, fecha, ...] — última fecha por árbol y actividad
+function pintarAtraso(id, monte, esDeEsteTipo, diasDesde){
+  const ult=new Map();
+  monte.forEach(([c,f,a,fecha])=>{ if(!esDeEsteTipo(a)) return; const k=`${c}-${f}`; if(!ult.has(k)||fecha>ult.get(k)) ult.set(k,fecha); });
+  const atrasadas=M_COLS.filter(col=>{
+    const plantas=plantasPorFila(col);
+    const hechas=plantas.filter(f=>{ const d=ult.get(`${col}-${f}`); return d && diasDesde(d)<=30; }).length;
+    return hechas < plantas.length/2;
+  });
+  document.getElementById(id).textContent = atrasadas.length;
+  document.getElementById(id+"-sub").textContent = !atrasadas.length ? "todo hecho en los últimos 30 días"
+    : atrasadas.length===M_COLS.length ? "ninguna fila en los últimos 30 días"
+    : "hace más de 30 días: " + atrasadas.join(", ");
+}
+
 async function loadResumen(){
-  const temporadaDesde = `${new Date().getFullYear()}-04-01`;
-  const [semana, todos, ultimos, sinClas, log30, kgRows, climo60, prodComb, movs] = await Promise.all([
-    sb("registros_trabajo",{select:"id,actividad",created_at:`gte.${isoDesde(7)}`,limit:"1000"}),
-    sb("registros_trabajo",{select:"created_at",order:"created_at.desc",limit:"1"}),
+  const [todos, ultimos, sinClas, log30, climo60, prodComb, movs, monte] = await Promise.all([
+    sb("registros_trabajo",{select:"created_at,campos",order:"created_at.desc",limit:"1"}),
     sb("registros_trabajo",{select:"created_at,actividad,confianza,campos",order:"created_at.desc",limit:"10"}),
     sb("registros_trabajo",{select:"id",clasificado:"eq.false",limit:"500"}),
     sb("registros_trabajo",{select:"actividad",created_at:`gte.${isoDesde(30)}`,limit:"1000"}),
-    sb("eventos_arbol",{select:"kg_nuez_cosechada",fecha:`gte.${temporadaDesde}`,kg_nuez_cosechada:"not.is.null",limit:"50000"}).catch(()=>[]),
     sb("registros_trabajo",{select:"created_at,actividad,campos",created_at:`gte.${isoDesde(60)}`,order:"created_at.desc",limit:"1000"}).catch(()=>[]),
     sb("productos",{select:"id,nombre,stock_actual,stock_minimo,categoria",categoria:"eq.combustible"}).catch(()=>[]),
     sb("stock_movimientos",{select:"producto_id,created_at",order:"created_at.desc",limit:"500"}).catch(()=>[]),
+    sb("rpc/monte_estado",{p_desde:"2000-01-01"}).catch(()=>null),
   ]);
 
   // Parallel load of alerts separately
   const alerts = await sb("message_log",{select:"whatsapp_message_id,tipo_mensaje,timestamp,created_at",order:"created_at.desc",limit:"5"}).catch(()=>[]);
 
-  // KPIs
-  const kSemana=document.getElementById("k-semana");
-  kSemana.textContent="0"; animCount(kSemana, semana.filter(esTarea).length);
+  // Qué mirar hoy
+  const hoyIso = new Date().toLocaleDateString("en-CA");
+  const diasDesde = f => Math.round((new Date(hoyIso)-new Date(f))/86400000);
+  const haceTxt = d => d<=0 ? "Hoy" : d===1 ? "Ayer" : `Hace ${d} días`;
+  const $ = id => document.getElementById(id);
 
-  const cnt={};
-  semana.filter(esTarea).forEach(r=>{ const a=r.actividad??"sin_clasificar"; cnt[a]=(cnt[a]??0)+1; });
-  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
-  if(top){ document.getElementById("k-act").textContent=top[0].replace(/_/g," ");
-           document.getElementById("k-act-sub").textContent=`${top[1]} registro${top[1]!==1?"s":""}`; }
+  if(todos.length){ const f=diaDe(todos[0]); $("d-rep").textContent=haceTxt(diasDesde(f)); $("d-rep-sub").textContent=fmtD(f); }
+  else { $("d-rep").textContent="—"; $("d-rep-sub").textContent="sin reportes"; }
 
-  if(todos.length){ document.getElementById("k-last").textContent=ago(todos[0].created_at);
-                    document.getElementById("k-last-sub").textContent=fmtD(todos[0].created_at); }
+  const d30 = new Date(); d30.setDate(d30.getDate()-30);
+  const lluvias = climo60.filter(r=>diaDe(r)>=d30.toLocaleDateString("en-CA") && Number(r.campos?.mm_lluvia??0)>0);
+  const mm = lluvias.reduce((t,r)=>t+Number(r.campos.mm_lluvia),0);
+  $("d-lluvia").textContent = lluvias.length ? `${Math.round(mm)} mm` : "Sin datos";
+  $("d-lluvia-sub").textContent = lluvias.length ? `última: ${fmtD(lluvias.map(diaDe).sort().pop())}` : "no hay lluvia anotada";
 
-  const kNc=document.getElementById("k-nc");
-  kNc.textContent="0"; animCount(kNc, sinClas.length);
-
-  // KPI kg cosechados
-  const totalKg = kgRows.reduce((s,r)=>s+(r.kg_nuez_cosechada??0),0);
-  document.getElementById("k-kg").textContent = totalKg>0 ? totalKg.toFixed(1)+" kg" : "—";
+  if(monte && monte.length){
+    pintarAtraso("d-fum", monte, a=>a.startsWith("fumig"), diasDesde);
+    pintarAtraso("d-pasto", monte, a=>a.startsWith("cortar_pasto"), diasDesde);
+  } else {
+    ["d-fum","d-pasto"].forEach(id=>{ $(id).textContent="—"; $(id+"-sub").textContent="no se pudo leer el mapa"; });
+  }
+  $("d-pend").textContent = sinClas.length ? `Además hay ${sinClas.length} ${sinClas.length===1?"registro":"registros"} sin clasificar, en Alertas.` : "";
 
   // Gráfico actividades
   const cnt30={};
