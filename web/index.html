@@ -675,7 +675,7 @@ function ago(iso){
   if(m<1) return "ahora"; if(m<60) return `${m}m`; const h=Math.floor(m/60);
   if(h<24) return `${h}h`; return `${Math.floor(h/24)}d`;
 }
-function fmtD(iso){ if(!iso) return "—"; return new Date(iso).toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric"}); }
+function fmtD(iso){ if(!iso) return "—"; return new Date(/^\d{4}-\d\d-\d\d$/.test(iso)?iso+"T12:00:00":iso).toLocaleDateString("es-AR",{day:"2-digit",month:"2-digit",year:"numeric"}); }
 function fmtDT(iso){ if(!iso) return "—"; return new Date(iso).toLocaleString("es-AR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); }
 function confB(v){
   if(v==null) return `<span style="color:var(--text3)">—</span>`;
@@ -740,6 +740,11 @@ function arStart() {
 arStart();
 
 function refreshCurrent(){ arReset(); delete loaded[currentTab]; loadTab(currentTab); }
+// Fecha del trabajo (campos.fecha); si falta, fecha local del registro
+const diaDe = r => r.campos?.fecha ?? (r.created_at ? new Date(r.created_at).toLocaleDateString("en-CA") : null);
+const hoyISO = () => new Date().toLocaleDateString("en-CA");
+const esTarea = r => !["lluvia","carga_gasoil","sin_actividad"].includes(r.actividad);
+const llovio = r => r.actividad==="lluvia" || Number(r.campos?.mm_lluvia??0)>0;
 function setRefreshing(on){
   document.getElementById("refresh-btn").disabled=on;
   document.getElementById("spin-icon").classList.toggle("spinning",on);
@@ -773,9 +778,9 @@ async function loadResumen(){
     sb("registros_trabajo",{select:"created_at",order:"created_at.desc",limit:"1"}),
     sb("registros_trabajo",{select:"created_at,actividad,confianza,campos",order:"created_at.desc",limit:"10"}),
     sb("registros_trabajo",{select:"id",clasificado:"eq.false",limit:"500"}),
-    sb("registros_trabajo",{select:"actividad",created_at:`gte.${isoDesde(30)}`,limit:"2000"}),
+    sb("registros_trabajo",{select:"actividad",created_at:`gte.${isoDesde(30)}`,limit:"1000"}),
     sb("eventos_arbol",{select:"kg_nuez_cosechada",fecha:`gte.${temporadaDesde}`,kg_nuez_cosechada:"not.is.null",limit:"50000"}).catch(()=>[]),
-    sb("registros_trabajo",{select:"created_at,campos",created_at:`gte.${isoDesde(60)}`,limit:"5000"}).catch(()=>[]),
+    sb("registros_trabajo",{select:"created_at,actividad,campos",created_at:`gte.${isoDesde(60)}`,order:"created_at.desc",limit:"1000"}).catch(()=>[]),
     sb("productos",{select:"id,nombre,stock_actual,stock_minimo,categoria",categoria:"eq.combustible"}).catch(()=>[]),
     sb("stock_movimientos",{select:"producto_id,created_at",order:"created_at.desc",limit:"500"}).catch(()=>[]),
   ]);
@@ -785,10 +790,10 @@ async function loadResumen(){
 
   // KPIs
   const kSemana=document.getElementById("k-semana");
-  kSemana.textContent="0"; animCount(kSemana, semana.length);
+  kSemana.textContent="0"; animCount(kSemana, semana.filter(esTarea).length);
 
   const cnt={};
-  semana.forEach(r=>{ const a=r.actividad??"sin_clasificar"; cnt[a]=(cnt[a]??0)+1; });
+  semana.filter(esTarea).forEach(r=>{ const a=r.actividad??"sin_clasificar"; cnt[a]=(cnt[a]??0)+1; });
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   if(top){ document.getElementById("k-act").textContent=top[0].replace(/_/g," ");
            document.getElementById("k-act-sub").textContent=`${top[1]} registro${top[1]!==1?"s":""}`; }
@@ -805,7 +810,7 @@ async function loadResumen(){
 
   // Gráfico actividades
   const cnt30={};
-  log30.forEach(r=>{ const a=r.actividad??"sin_clasificar"; cnt30[a]=(cnt30[a]??0)+1; });
+  log30.filter(esTarea).forEach(r=>{ const a=r.actividad??"sin_clasificar"; cnt30[a]=(cnt30[a]??0)+1; });
   document.getElementById("chart-r").innerHTML = barChart(cnt30, 400);
 
   // Alertas mini
@@ -828,6 +833,7 @@ async function loadResumen(){
   const recordatorios = [];
   prodComb.forEach(p=>{
     const ult = ultMov[p.id];
+    if(!ult) return; // sin inventario cargado: no hay dato que informar
     const dias = ult ? Math.floor((Date.now()-new Date(ult))/86400000) : null;
     if(dias===null){
       recordatorios.push(`No hay cargas ni usos registrados de <b>${esc(p.nombre)}</b>. ¿Usan ${esc(p.nombre)}? Acordate de anotarlo cuando carguen o gasten.`);
@@ -849,14 +855,14 @@ async function loadResumen(){
 async function loadActividades(){
   const rows = await sb("registros_trabajo",{
     select:"created_at,actividad,confianza,clasificado,campos",
-    order:"created_at.desc",limit:"500"
+    order:"created_at.desc",limit:"1000"
   });
 
   // Populate filters
   const trabSet=new Set(), mesSet=new Set();
   rows.forEach(r=>{
-    if(r.campos?.trabajador_nombre) trabSet.add(r.campos.trabajador_nombre);
-    const m=r.created_at?.slice(0,7); if(m) mesSet.add(m);
+    (r.campos?.trabajador_nombre??"").split(", ").filter(Boolean).forEach(t=>trabSet.add(t));
+    const m=diaDe(r)?.slice(0,7); if(m) mesSet.add(m);
   });
   const ftrab=document.getElementById("fil-trab");
   const fmes=document.getElementById("fil-mes");
@@ -866,13 +872,13 @@ async function loadActividades(){
   const render=()=>{
     const tv=ftrab.value, mv=fmes.value;
     const filtered=rows.filter(r=>{
-      if(tv && r.campos?.trabajador_nombre!==tv) return false;
-      if(mv && !r.created_at?.startsWith(mv)) return false;
+      if(tv && !(r.campos?.trabajador_nombre??"").split(", ").includes(tv)) return false;
+      if(mv && !diaDe(r)?.startsWith(mv)) return false;
       return true;
     });
     // Line chart por día
     const byDay={};
-    filtered.forEach(r=>{ const d=r.created_at?.slice(0,10); if(d) byDay[d]=(byDay[d]??0)+1; });
+    filtered.forEach(r=>{ const d=diaDe(r); if(d) byDay[d]=(byDay[d]??0)+1; });
     document.getElementById("chart-a").innerHTML = lineChart(byDay,"Registros",30,"var(--green)");
     // Tabla
     document.getElementById("tbl-a").innerHTML = filtered.length
@@ -918,17 +924,18 @@ async function renderClima(dias){
   const hoyD = new Date();
   const mesDesde = `${hoyD.getFullYear()}-${String(hoyD.getMonth()+1).padStart(2,"0")}-01`;
   const [rows, rowsMes] = await Promise.all([
-    sb("registros_trabajo",{select:"created_at,campos",created_at:`gte.${isoDesde(d)}`,limit:"2000"}),
-    sb("registros_trabajo",{select:"created_at,campos",created_at:`gte.${mesDesde}`,limit:"2000"}),
+    sb("registros_trabajo",{select:"created_at,actividad,campos",created_at:`gte.${isoDesde(d)}`,order:"created_at.desc",limit:"1000"}),
+    sb("registros_trabajo",{select:"created_at,actividad,campos",created_at:`gte.${mesDesde}`,limit:"1000"}),
   ]);
 
   const tempData={}, lluviaData={};
   let ultimaLluvia=null;
 
   rows.forEach(r=>{
-    const day=r.created_at?.slice(0,10);
+    const day=diaDe(r);
     const c=r.campos??{};
     if(!day) return;
+    if(llovio(r) && (!ultimaLluvia || day>ultimaLluvia)) ultimaLluvia=day;
     if(c.temp_maxima!=null||c.temp_minima!=null){
       if(!tempData[day]) tempData[day]={max:[],min:[]};
       if(c.temp_maxima!=null) tempData[day].max.push(c.temp_maxima);
@@ -936,7 +943,6 @@ async function renderClima(dias){
     }
     if(c.mm_lluvia!=null){
       lluviaData[day]=(lluviaData[day]??0)+c.mm_lluvia;
-      if(c.mm_lluvia>0) ultimaLluvia=day;
     }
   });
 
@@ -956,11 +962,10 @@ async function renderClima(dias){
   // ── Días laborales vs lluvia (mes actual) ──
   const workedSet = new Set(), rainySet = new Set();
   rowsMes.forEach(r => {
-    const day = r.created_at?.slice(0,10);
-    const c   = r.campos ?? {};
+    const day = diaDe(r);
     if (!day) return;
-    workedSet.add(day);
-    if ((c.mm_lluvia ?? 0) > 0) rainySet.add(day);
+    if (esTarea(r)) workedSet.add(day);
+    if (llovio(r)) rainySet.add(day);
   });
   const daysInMonth = new Date(hoyD.getFullYear(), hoyD.getMonth()+1, 0).getDate();
   const passedDays  = hoyD.getDate();
@@ -999,7 +1004,7 @@ let _maqService = [];
 
 async function loadMaquinaria(){
   const [rows, svcRows, herrRows] = await Promise.all([
-    sb("registros_trabajo",{select:"created_at,campos",order:"created_at.desc",limit:"2000"}),
+    sb("registros_trabajo",{select:"created_at,campos",order:"created_at.desc",limit:"1000"}),
     sb("maquinaria_service",{select:"maquinaria,fecha_service,tipo_service,proximo_service,notas",order:"fecha_service.desc",limit:"200"}).catch(()=>[]),
     sb("herramientas",{select:"nombre,estado,nota",order:"nombre.asc"}).catch(()=>[]),
   ]);
@@ -1021,7 +1026,7 @@ async function loadMaquinaria(){
   const lastSvc={};
   svcRows.forEach(s=>{ if(!lastSvc[s.maquinaria]) lastSvc[s.maquinaria]=s; });
 
-  const maquinas=["cuatriciclo","tractor","shaker"];
+  const maquinas=["cuatriciclo","tractor","shaker","yomel","grupo_electrogeno"];
   const herrFallback=["pala_1","pala_2","tijera_1","tijera_2","motosierra_1","motosierra_2","desmalezadora_1","desmalezadora_2","pulverizadora","sopladora"];
   const herramientas = herrRows.length
     ? herrRows.map(h=>({nombre:h.nombre, estado:h.estado}))
@@ -1157,7 +1162,7 @@ const M_VAR_FILL = {pawnee:"#1b6b45",desirable:"#35a25f",sumner:"#7cc36e",forker
 const M_ACT_STROKE = {
   poda:"#8e4fb8",
   fumigacion_zinc:"#e8701a",fumigacion_cobre:"#e8701a",fumigacion_glifosato:"#e8701a",
-  fumigar_paraquat:"#e8701a",fumigar_clorpirifos:"#e8701a",tirar_fipronil:"#e8701a",tirar_urea:"#e8701a",
+  fumigar_paraquat:"#e8701a",fumigar_clorpirifos:"#e8701a",tirar_fipronil:"#e8701a",tirar_urea:"#e8701a",fumigacion:"#e8701a",fumigacion_bifentrin:"#e8701a",
   juntar_nueces:"#e5a100",
   cortar_pasto_largo:"#0b8793",cortar_pasto_ancho:"#0b8793",
 };
@@ -1183,6 +1188,8 @@ const MONTE_LAYERS = [
   {id:"cortar_pasto_largo",label:"Pasto Largo"},
   {id:"cortar_pasto_ancho",label:"Pasto Ancho"},
   {id:"tirar_urea",     label:"Urea"},
+  {id:"fumigacion",     label:"Fumig. (sin producto)"},
+  {id:"fumigacion_bifentrin",label:"Bifentrin"},
   {id:"sin_actividad",  label:"Sin actividad (30d)"},
   {id:"produccion",     label:"Producción (kg)"},
 ];
@@ -1247,30 +1254,24 @@ function monteZoom(dir) {
 
 async function loadMonte() {
   // Fetch eventos + fecha de corte de temporada en paralelo
-  const [events, cfg] = await Promise.all([
-    sb("eventos_arbol", {
-      select: "fila,columna,actividad,fecha,trabajador,observaciones,kg_nuez_cosechada",
-      order:  "fecha.desc",
-      limit:  "10000",
-    }).catch(() => []),
-    sb("app_config", { select:"clave,valor", clave:"eq.temporada_corte" }).catch(() => []),
-  ]);
-
+  const cfg = await sb("app_config", { select:"clave,valor", clave:"eq.temporada_corte" }).catch(() => []);
   _mCorte = (cfg && cfg[0] && cfg[0].valor) ? cfg[0].valor : null;
+
+  const desde = (_mCorte && !_mVerHistorico) ? _mCorte : "2000-01-01";
+  const events = await sb("rpc/monte_estado", { p_desde: desde });
 
   const cutoff30 = isoDesde(30).slice(0,10);
   _mLastEvt = new Map();
   _mAct30   = new Map();
   _mKg      = new Map();
 
-  events.forEach(e => {
-    // Corte de temporada: si hay cierre y no estamos viendo histórico, los eventos
-    // anteriores al corte quedan en la base pero NO pintan el mapa.
-    if (_mCorte && !_mVerHistorico && e.fecha < _mCorte) return;
-    const id = `${e.columna}-${e.fila}`;
-    if (!_mLastEvt.has(id)) _mLastEvt.set(id, e);
-    if (e.fecha >= cutoff30 && !_mAct30.has(id)) _mAct30.set(id, e.actividad);
-    if (e.kg_nuez_cosechada) _mKg.set(id, (_mKg.get(id)??0) + e.kg_nuez_cosechada);
+  // una fila por árbol y actividad: [columna, fila, actividad, fecha, trabajador, kg]
+  events.forEach(([columna,fila,actividad,fecha,trabajador,kg]) => {
+    const id = `${columna}-${fila}`;
+    const last = _mLastEvt.get(id);
+    if (!last || fecha > last.fecha) _mLastEvt.set(id, {columna,fila,actividad,fecha,trabajador});
+    if (fecha >= cutoff30) { if (!_mAct30.has(id)) _mAct30.set(id, new Set()); _mAct30.get(id).add(actividad); }
+    if (kg) _mKg.set(id, (_mKg.get(id)??0) + kg);
   });
   _mKgMax = Math.max(...[..._mKg.values()], 1);
 
@@ -1338,7 +1339,7 @@ async function loadMonte() {
 // Cierra la temporada: fija el corte en hoy. El mapa se reinicia (gris) pero el histórico queda en la base.
 async function cerrarTemporada(){
   if(!confirm("¿Cerrar la temporada y reiniciar el mapa?\n\nEl mapa va a quedar en gris (sin actividad reciente), pero TODO lo hecho se conserva en la base. Lo podés volver a ver tildando 'Ver histórico completo'.")) return;
-  const hoy = new Date().toISOString().slice(0,10);
+  const hoy = new Date().toLocaleDateString("en-CA");
   try{
     await sbWrite("app_config","POST",{clave:"temporada_corte",valor:hoy,updated_at:new Date().toISOString()});
     _mVerHistorico = false;
@@ -1392,11 +1393,12 @@ function getLayerStyle(id, col) {
     fumigacion_glifosato:"#ff6b35", fumigar_paraquat:"#ff4500",
     tirar_fipronil:"#e040fb", cortar_pasto_largo:"#0b8793",
     cortar_pasto_ancho:"#4caf50", tirar_urea:"#80deea",
+    fumigacion:"#ffb74d", fumigacion_bifentrin:"#ff8a65",
   };
   const color = ACT_COLORS[l];
   if (color) {
     const act30 = _mAct30.get(id);
-    if (act30 === l) return { fill: color, stroke:"none", sw:"0", vr: mVariedad(col) };
+    if (act30?.has(l)) return { fill: color, stroke:"none", sw:"0", vr: mVariedad(col) };
     return { fill: DARK, stroke:"none", sw:"0", vr: mVariedad(col) };
   }
 
@@ -1508,7 +1510,7 @@ function renderMonteMap() {
       <span style="color:var(--text3)">| Gris = sin datos</span>
     </div>`;
   } else {
-    const ACT_COLORS={poda:"#8e4fb8",fumigacion_zinc:"#e8701a",fumigacion_cobre:"#cd7f32",fumigacion_glifosato:"#ff6b35",fumigar_paraquat:"#ff4500",tirar_fipronil:"#e040fb",cortar_pasto_largo:"#0b8793",cortar_pasto_ancho:"#4caf50",tirar_urea:"#80deea"};
+    const ACT_COLORS={poda:"#8e4fb8",fumigacion_zinc:"#e8701a",fumigacion_cobre:"#cd7f32",fumigacion_glifosato:"#ff6b35",fumigar_paraquat:"#ff4500",fumigacion:"#e8701a",fumigacion_bifentrin:"#b05500",tirar_fipronil:"#e040fb",cortar_pasto_largo:"#0b8793",cortar_pasto_ancho:"#4caf50",tirar_urea:"#80deea"};
     const color = ACT_COLORS[l]??"#6f6d62";
     const label = MONTE_LAYERS.find(x=>x.id===l)?.label??l;
     leyHTML = `<div style="font-size:11px;color:var(--text2);display:flex;gap:12px">
@@ -1656,16 +1658,17 @@ function tablaRegistros(rows){
 async function loadProductos(){
   const [productos, movimientos, alertas] = await Promise.all([
     sb("productos",{select:"id,nombre,categoria,stock_actual,stock_minimo,unidad",order:"categoria.asc,nombre.asc"}).catch(()=>[]),
-    sb("stock_movimientos",{select:"id,tipo,cantidad,motivo,created_at,producto_id",order:"created_at.desc",limit:"30"}).catch(()=>[]),
+    sb("stock_movimientos",{select:"id,tipo,cantidad,motivo,created_at,producto_id",order:"created_at.desc",limit:"1000"}).catch(()=>[]),
     sb("stock_alertas",{select:"producto_nombre,stock_actual,stock_minimo,created_at",resuelta:"eq.false",order:"created_at.desc"}).catch(()=>[]),
   ]);
 
   // Alertas de stock bajo — solo mostrar las que SIGUEN vigentes según el stock actual real.
   // (una alerta vieja se ignora si el producto ya tiene stock por encima del mínimo)
   const stockVivo = Object.fromEntries(productos.map(p=>[p.nombre, Number(p.stock_actual)]));
+  const conDato = new Set(productos.filter(p=>movimientos.some(m=>m.producto_id===p.id)).map(p=>p.nombre));
   const alertasVigentes = alertas.filter(a=>{
     const actual = stockVivo[a.producto_nombre] ?? Number(a.stock_actual);
-    return actual <= Number(a.stock_minimo);
+    return conDato.has(a.producto_nombre) && actual <= Number(a.stock_minimo);
   });
   const alertaWrap = document.getElementById("prod-alertas-wrap");
   if(alertasVigentes.length){
@@ -1685,15 +1688,18 @@ async function loadProductos(){
   const catColors = {fertilizante:"var(--green)",fungicida:"var(--blue)",herbicida:"var(--yellow)",insecticida:"var(--purple)",combustible:"var(--orange)",otro:"var(--text2)"};
   const thead = `<thead><tr><th>Producto</th><th>Categoría</th><th>Stock actual</th><th>Stock mínimo</th><th>Unidad</th><th>Estado</th></tr></thead>`;
   const tbody = productos.map(p=>{
-    const bajo = Number(p.stock_actual) <= Number(p.stock_minimo);
-    const estado = bajo
+    const hay = conDato.has(p.nombre);
+    const bajo = hay && Number(p.stock_actual) <= Number(p.stock_minimo);
+    const estado = !hay
+      ? `<span style="color:var(--text3)">Sin inventario</span>`
+      : bajo
       ? `<span style="color:var(--red);font-weight:600">Bajo</span>`
       : `<span style="color:var(--green)">OK</span>`;
     const catColor = catColors[p.categoria] ?? "var(--text2)";
     return `<tr>
       <td style="font-weight:600">${esc(p.nombre)}</td>
       <td><span style="color:${catColor}">${esc(p.categoria)}</span></td>
-      <td style="font-size:16px;font-weight:700;color:${bajo?"var(--red)":"var(--text)"}">${p.stock_actual}</td>
+      <td style="font-size:16px;font-weight:700;color:${bajo?"var(--red)":"var(--text)"}">${hay?p.stock_actual:"—"}</td>
       <td>${p.stock_minimo}</td>
       <td>${esc(p.unidad)}</td>
       <td>${estado}</td>
@@ -1708,7 +1714,7 @@ async function loadProductos(){
 
   // Últimos movimientos
   const mvHead = `<thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Motivo</th></tr></thead>`;
-  const mvBody = movimientos.map(m=>{
+  const mvBody = movimientos.slice(0,30).map(m=>{
     const esEntrada = m.tipo === "entrada";
     const color = esEntrada ? "var(--green)" : "var(--red)";
     const signo = esEntrada ? "+" : "−";
@@ -1774,7 +1780,7 @@ function barChartDays(byDay, unit, color, maxH=80){
 // ============================================================
 function lineChart(byDay, label, days=30, color="var(--green)"){
   const all=[]; const hoy=new Date();
-  for(let i=days-1;i>=0;i--){ const d=new Date(hoy); d.setDate(d.getDate()-i); all.push(d.toISOString().slice(0,10)); }
+  for(let i=days-1;i>=0;i--){ const d=new Date(hoy); d.setDate(d.getDate()-i); all.push(d.toLocaleDateString("en-CA")); }
   const vals=all.map(d=>byDay[d]??0);
   const maxV=Math.max(...vals,1);
   const W=520, H=100, PAD=16;
@@ -1892,7 +1898,7 @@ function climograma(rows) {
   // Procesar por día
   const byDay = {};
   rows.forEach(r => {
-    const day = r.created_at?.slice(0,10);
+    const day = diaDe(r);
     const c   = r.campos ?? {};
     if (!day) return;
     if (!byDay[day]) byDay[day] = { maxT:[], minT:[], lluvia:0 };
@@ -1906,7 +1912,7 @@ function climograma(rows) {
   const hoy  = new Date();
   for (let i = 59; i >= 0; i--) {
     const d = new Date(hoy); d.setDate(d.getDate()-i);
-    days.push(d.toISOString().slice(0,10));
+    days.push(d.toLocaleDateString("en-CA"));
   }
 
   const W=760, H=300, PL=38, PR=42, PT=24, PB=36;
