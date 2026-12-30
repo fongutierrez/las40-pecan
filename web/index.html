@@ -411,7 +411,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
       <button onclick="goTab('clima',document.querySelectorAll('.nav-item')[2])"><h3>Lluvia en 30 días</h3><strong id="d-lluvia">—</strong><p id="d-lluvia-sub"></p></button>
       <button onclick="goTab('actividades',document.querySelectorAll('.nav-item')[1])"><h3>Último reporte</h3><strong id="d-rep">—</strong><p id="d-rep-sub"></p></button>
     </div>
-    <p class="decide-nota">Una fila cuenta como hecha cuando se trabajó al menos la mitad de sus plantas. <span id="d-pend"></span></p>
+    <p class="decide-nota">Se cuentan las filas con algo pendiente: en cada lote, una fila está hecha si en los últimos 30 días se trabajó al menos la mitad de sus plantas. <span id="d-pend"></span></p>
     <h2 class="titulo">El campo</h2>
     <div class="mosaico"><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg')" onclick="goTab('actividades',document.querySelectorAll('.nav-item')[1])"><span>El trabajo</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg')" onclick="goTab('monte',document.querySelectorAll('.nav-item')[4])"><span>El monte</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Pecan_Groves_La_Luz_New_Mexico.jpg/1920px-Pecan_Groves_La_Luz_New_Mexico.jpg')" onclick="goTab('clima',document.querySelectorAll('.nav-item')[2])"><span>El clima</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg')" onclick="goTab('maquinaria',document.querySelectorAll('.nav-item')[3])"><span>Las máquinas</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg')" onclick="goTab('productos',document.querySelectorAll('.nav-item')[6])"><span>Los productos</span></button></div>
     <section><div class="filas-head"><div><h2 class="titulo">Las filas del monte</h2><p>Cada barra es una fila, de la X a la A, con su altura según la cantidad de plantas. Tocá una para ir al mapa.</p></div>
@@ -424,7 +424,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
         <div id="chart-r" style="overflow-x:auto"><div class="sk" style="height:180px"></div></div>
       </div>
       <div class="card">
-        <div class="card-title">Mensajes no procesados</div>
+        <div class="card-title">Últimos mensajes recibidos</div>
         <div id="alerts-r"><div class="sk" style="height:180px"></div></div>
       </div>
     </div>
@@ -829,15 +829,22 @@ function plantasPorFila(col){
 function pintarAtraso(id, monte, esDeEsteTipo, diasDesde){
   const ult=new Map();
   monte.forEach(([c,f,a,fecha])=>{ if(!esDeEsteTipo(a)) return; const k=`${c}-${f}`; if(!ult.has(k)||fecha>ult.get(k)) ult.set(k,fecha); });
-  const atrasadas=M_COLS.filter(col=>{
-    const plantas=plantasPorFila(col);
+  // Cada lote se mide por separado: una pasada a lo ancho cubre solo una parte de la fila
+  const lotes=[["Lote viejo",f=>f<=75],["Lote nuevo",f=>f>=101]].map(([nombre,esDelLote])=>({nombre, atrasadas:M_COLS.filter(col=>{
+    const plantas=plantasPorFila(col).filter(esDelLote);
+    if(!plantas.length) return false;
     const hechas=plantas.filter(f=>{ const d=ult.get(`${col}-${f}`); return d && diasDesde(d)<=30; }).length;
     return hechas < plantas.length/2;
-  });
-  document.getElementById(id).textContent = atrasadas.length;
-  document.getElementById(id+"-sub").textContent = !atrasadas.length ? "todo hecho en los últimos 30 días"
-    : atrasadas.length===M_COLS.length ? "ninguna fila en los últimos 30 días"
-    : "hace más de 30 días: " + atrasadas.join(", ");
+  })}));
+  const filas=new Set(lotes.flatMap(l=>l.atrasadas));
+  document.getElementById(id).textContent = filas.size;
+  document.getElementById(id+"-sub").innerHTML = lotes.map(l=>`${l.nombre}: ${!l.atrasadas.length?"al día":l.atrasadas.length===M_COLS.length?"todas pendientes":rangosDeFilas(l.atrasadas)}`).join("<br>");
+}
+// ["A","B","C","F"] -> "A a C, F"
+function rangosDeFilas(cols){
+  const grupos=[];
+  cols.forEach(c=>{ const i=M_COL_IDX[c], g=grupos[grupos.length-1]; if(g && M_COL_IDX[g[1]]===i-1) g[1]=c; else grupos.push([c,c]); });
+  return grupos.map(([a,b])=>a===b?a:`${a} a ${b}`).join(", ");
 }
 
 async function loadResumen(){
@@ -865,10 +872,11 @@ async function loadResumen(){
   else { $("d-rep").textContent="—"; $("d-rep-sub").textContent="sin reportes"; }
 
   const d30 = new Date(); d30.setDate(d30.getDate()-30);
-  const lluvias = climo60.filter(r=>diaDe(r)>=d30.toLocaleDateString("en-CA") && Number(r.campos?.mm_lluvia??0)>0);
-  const mm = lluvias.reduce((t,r)=>t+Number(r.campos.mm_lluvia),0);
-  $("d-lluvia").textContent = lluvias.length ? `${Math.round(mm)} mm` : "Sin datos";
-  $("d-lluvia-sub").textContent = lluvias.length ? `última: ${fmtD(lluvias.map(diaDe).sort().pop())}` : "no hay lluvia anotada";
+  const lluvias = climo60.filter(r=>diaDe(r)>=d30.toLocaleDateString("en-CA") && llovio(r));
+  const mm = lluvias.reduce((t,r)=>t+Number(r.campos?.mm_lluvia??0),0);
+  const diasLluvia = [...new Set(lluvias.map(diaDe))].sort();
+  $("d-lluvia").textContent = mm>0 ? `${Math.round(mm)} mm` : diasLluvia.length ? `${diasLluvia.length} ${diasLluvia.length===1?"día":"días"}` : "Sin datos";
+  $("d-lluvia-sub").textContent = diasLluvia.length ? `${mm>0?"":"con lluvia, sin mm anotados. "}Última: ${fmtD(diasLluvia[diasLluvia.length-1])}` : "no hay lluvia anotada";
 
   if(monte && monte.length){
     pintarAtraso("d-fum", monte, a=>a.startsWith("fumig"), diasDesde);
@@ -885,8 +893,8 @@ async function loadResumen(){
 
   // Alertas mini
   document.getElementById("alerts-r").innerHTML = alerts.length
-    ? alerts.map(r=>`<div class="alert-item"><div class="alert-tipo">${esc(r.tipo_mensaje??"—")}</div><div class="alert-id">${esc(r.whatsapp_message_id??"")}</div><div class="alert-time">${ago(r.timestamp??r.created_at)}</div></div>`).join("")
-    : emptyState("Sin mensajes pendientes");
+    ? alerts.map(r=>`<div class="alert-item"><div class="alert-tipo">${esc(r.tipo_mensaje??"—")}</div><div class="alert-time">${ago(r.timestamp??r.created_at)}</div></div>`).join("")
+    : emptyState("Sin mensajes");
 
   // Tabla
   document.getElementById("tbl-r").innerHTML = ultimos.length
@@ -1705,14 +1713,16 @@ async function loadAlertas(){
 // SHARED: tablaRegistros
 // ============================================================
 function tablaRegistros(rows){
-  const head=`<thead><tr><th>Fecha</th><th>Trabajador</th><th>Actividad</th><th>Filas</th><th>Herramienta</th><th>Horas</th><th>Confianza</th></tr></thead>`;
+  const head=`<thead><tr><th>Fecha</th><th>Trabajador</th><th>Actividad</th><th>Filas</th><th>Plantas</th><th>Herramienta</th><th>Horas</th><th>Confianza</th></tr></thead>`;
   const body=rows.map(r=>{
     const c=r.campos??{};
+    const letras=c.columna_desde?(c.columna_hasta&&c.columna_hasta!==c.columna_desde?`${c.columna_desde} a ${c.columna_hasta}`:c.columna_desde):"—";
     const filas=(c.fila_desde&&c.fila_hasta)?`${c.fila_desde}→${c.fila_hasta}`:(c.fila_desde??"—");
     return `<tr>
       <td>${esc(c.fecha??fmtD(r.created_at))}</td>
       <td>${esc(c.trabajador_nombre??"—")}</td>
       <td>${esc((r.actividad??"—").replace(/_/g," "))}</td>
+      <td>${esc(letras)}</td>
       <td>${esc(filas)}</td>
       <td>${esc(c.herramienta??"—")}</td>
       <td>${c.horas_trabajadas!=null?c.horas_trabajadas+"h":"—"}</td>
