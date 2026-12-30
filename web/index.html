@@ -398,8 +398,6 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
     <button id="refresh-btn" onclick="refreshCurrent()">
       <span class="spin" id="spin-icon">↻</span> Actualizar
     </button>
-    <div id="admin-badge" style="display:none;background:var(--red-dim);border:1px solid var(--red);border-radius:var(--radius);padding:5px 8px;font-size:11px;color:var(--red);font-weight:600;text-align:center;margin-top:8px">MODO ADMIN ACTIVO</div>
-    <button id="admin-btn" onclick="toggleAdmin()" style="width:100%;background:transparent;color:var(--text3);border:1px solid var(--border);border-radius:var(--radius);padding:7px;font-size:12px;cursor:pointer;margin-top:6px;transition:color .15s,border-color .15s">Modo admin</button>
     <button id="logout-btn" onclick="cerrarSesion()">Cerrar sesión</button>
   </div>
 </aside>
@@ -413,15 +411,8 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
     <h1>Las 40 · Nuez Pecan</h1>
     <p>Sistema de gestión de campo</p>
     <input type="password" id="login-pass" placeholder="Contraseña" onkeydown="if(event.key==='Enter')intentarLogin()"/>
-    <button onclick="intentarLogin()">Entrar</button>
+    <button id="login-btn" onclick="intentarLogin()">Entrar</button>
     <div id="login-error"></div>
-    <details id="socio-box">
-      <summary>Ingreso de socios</summary>
-      <input type="email" id="socio-mail" placeholder="Email" autocomplete="username"/>
-      <input type="password" id="socio-pass" placeholder="Tu contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginSocio()"/>
-      <button onclick="loginSocio()">Entrar como socio</button>
-      <div id="socio-error"></div>
-    </details>
   </div>
 </div>
 
@@ -660,9 +651,8 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
 // AUTH
 // ============================================================
 const LOGIN_KEY  = "las40_auth";
-const ADMIN_KEY  = "las40_admin";
 const LOGIN_PWD  = "montepecan";
-const ADMIN_PWD  = "capitansarmiento";
+const ADMIN_MAIL = "admin@las40.app"; // cuenta interna; la contraseña la verifica Supabase
 
 function checkAuth(){
   if(sessionStorage.getItem(LOGIN_KEY) === "1"){
@@ -671,17 +661,24 @@ function checkAuth(){
   // Si no hay sesión, la pantalla de login ya es visible por defecto
 }
 
-function intentarLogin(){
-  const val = document.getElementById("login-pass").value;
-  if(val === LOGIN_PWD){
-    sessionStorage.setItem(LOGIN_KEY, "1");
-    document.getElementById("login-screen").classList.add("hidden");
-    document.getElementById("login-error").textContent = "";
-  } else {
-    document.getElementById("login-error").textContent = "Contraseña incorrecta";
-    document.getElementById("login-pass").value = "";
-    document.getElementById("login-pass").focus();
+async function intentarLogin(){
+  const input=document.getElementById("login-pass"), err=document.getElementById("login-error"), val=input.value;
+  if(!val) return;
+  err.textContent="Entrando…";
+  // primero se prueba como administrador; si no, como empleado
+  let admin=false;
+  try{
+    await authToken("password",{email:ADMIN_MAIL, password:val});
+    admin=(await sbSocio("socios?select=nombre")).length>0;
+  }catch(e){}
+  if(!admin) sessionStorage.removeItem(SOCIO_KEY);
+  if(!admin && val!==LOGIN_PWD){
+    err.textContent="Contraseña incorrecta"; input.value=""; input.focus(); return;
   }
+  err.textContent=""; input.value="";
+  sessionStorage.setItem(LOGIN_KEY,"1");
+  document.getElementById("login-screen").classList.add("hidden");
+  mostrarSocio();
 }
 
 // Socios: cada uno entra con su cuenta de Supabase; la base solo les muestra los costos a ellos
@@ -712,70 +709,19 @@ async function sbSocio(ruta, opciones={}, reintento=true){
   if(!res.ok) throw new Error(ruta.split("?")[0]+" "+res.status);
   return res.json().catch(()=>null);
 }
-async function loginSocio(){
-  const err=document.getElementById("socio-error"), pass=document.getElementById("socio-pass");
-  err.textContent="Entrando…";
-  try{
-    await authToken("password",{email:document.getElementById("socio-mail").value.trim(), password:pass.value});
-  }catch(e){ err.textContent = e.message==="auth 400" ? "Email o contraseña incorrectos" : "No se pudo conectar. Probá de nuevo."; return; }
-  let filas;
-  try{ filas = await sbSocio("socios?select=nombre"); }catch(e){ filas=[]; }
-  if(!filas.length){ sessionStorage.removeItem(SOCIO_KEY); err.textContent="Esta cuenta todavía no está habilitada como socio."; return; }
-  pass.value=""; err.textContent="";
-  sessionStorage.setItem(LOGIN_KEY,"1"); sessionStorage.setItem(ADMIN_KEY,"1");
-  document.getElementById("login-screen").classList.add("hidden");
-  actualizarModoAdmin(); mostrarSocio();
-}
-
 function cerrarSesion(){
   sessionStorage.removeItem(SOCIO_KEY);
   ["c-tot","c-mes","c-anio","c-lista"].forEach(id=>document.getElementById(id).innerHTML="");
   delete loaded.costos;
   mostrarSocio();
   sessionStorage.removeItem(LOGIN_KEY);
-  sessionStorage.removeItem(ADMIN_KEY);
   document.getElementById("login-screen").classList.remove("hidden");
   document.getElementById("login-pass").value = "";
   document.getElementById("login-error").textContent = "";
-  actualizarModoAdmin();
-}
-
-function isAdmin(){ return sessionStorage.getItem(ADMIN_KEY) === "1"; }
-
-function toggleAdmin(){
-  if(isAdmin()){
-    sessionStorage.removeItem(ADMIN_KEY);
-    actualizarModoAdmin();
-    return;
-  }
-  const pwd = prompt("Contraseña de administrador:");
-  if(pwd === ADMIN_PWD){
-    sessionStorage.setItem(ADMIN_KEY, "1");
-    actualizarModoAdmin();
-  } else if(pwd !== null){
-    alert("Contraseña incorrecta");
-  }
-}
-
-function actualizarModoAdmin(){
-  const badge = document.getElementById("admin-badge");
-  const btn   = document.getElementById("admin-btn");
-  if(isAdmin()){
-    badge.style.display = "";
-    btn.textContent = "Salir de modo admin";
-    btn.style.color = "var(--red)";
-    btn.style.borderColor = "var(--red)";
-  } else {
-    badge.style.display = "none";
-    btn.textContent = "Modo admin";
-    btn.style.color = "";
-    btn.style.borderColor = "";
-  }
 }
 
 // Verificar al cargar
 checkAuth();
-actualizarModoAdmin();
 document.getElementById("nav-costos").style.display = socioSesion() ? "" : "none";
 document.getElementById("btn-temporada").style.display = socioSesion() ? "" : "none";
 
