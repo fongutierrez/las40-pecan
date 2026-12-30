@@ -1229,7 +1229,7 @@ async function loadMonte() {
 // Cierra la temporada: fija el corte en hoy. El mapa se reinicia (gris) pero el histórico queda en la base.
 async function cerrarTemporada(){
   if(!confirm("¿Cerrar la temporada y reiniciar el mapa?\n\nEl mapa va a quedar en gris (sin actividad reciente), pero TODO lo hecho se conserva en la base. Lo podés volver a ver tildando 'Ver histórico completo'.")) return;
-  const hoy = new Date().toISOString().slice(0,10);
+  const hoy = new Date().toLocaleDateString("en-CA");
   try{
     await sbWrite("app_config","POST",{clave:"temporada_corte",valor:hoy,updated_at:new Date().toISOString()});
     _mVerHistorico = false;
@@ -1670,7 +1670,7 @@ function barChartDays(byDay, unit, color, maxH=80){
 // ============================================================
 function lineChart(byDay, label, days=30, color="var(--green)"){
   const all=[]; const hoy=new Date();
-  for(let i=days-1;i>=0;i--){ const d=new Date(hoy); d.setDate(d.getDate()-i); all.push(d.toISOString().slice(0,10)); }
+  for(let i=days-1;i>=0;i--){ const d=new Date(hoy); d.setDate(d.getDate()-i); all.push(d.toLocaleDateString("en-CA")); }
   const vals=all.map(d=>byDay[d]??0);
   const maxV=Math.max(...vals,1);
   const W=520, H=100, PAD=16;
@@ -1802,7 +1802,7 @@ function climograma(rows) {
   const hoy  = new Date();
   for (let i = 59; i >= 0; i--) {
     const d = new Date(hoy); d.setDate(d.getDate()-i);
-    days.push(d.toISOString().slice(0,10));
+    days.push(d.toLocaleDateString("en-CA"));
   }
 
   const W=760, H=300, PL=38, PR=42, PT=24, PB=36;
