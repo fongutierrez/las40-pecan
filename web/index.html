@@ -313,6 +313,24 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
   .banda .card{padding:18px 14px}
   .page-header{padding-top:72px;padding-bottom:32px}
 }
+#socio-box{margin-top:22px;text-align:left}
+#socio-box summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--lima);text-align:center;margin-bottom:14px}
+#socio-error{font-size:12px;margin-top:8px;min-height:16px;text-align:center}
+.costo-form{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;align-items:end}
+.costo-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.costo-form .ancho{grid-column:span 2}
+.costo-form input,.costo-form select{font:inherit;padding:10px 12px;border:1px solid #cfd8d1;border-radius:10px;background:#fff;color:#16241c;width:100%}
+.costo-form button{font:700 14px 'Raleway',sans-serif;background:var(--verde);color:#fff;border:none;border-radius:10px;padding:12px;cursor:pointer}
+.costo-form p{grid-column:span 3;font-size:13px}
+.costo-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+.costo-tot div{background:var(--niebla);color:var(--verde);border-radius:18px;padding:20px}
+.costo-tot h3{font-size:14px}.costo-tot strong{display:block;font-family:var(--display);font-size:clamp(20px,2.6vw,32px);margin-top:6px;overflow-wrap:anywhere}
+#tab-costos .card{margin-bottom:16px}
+.c-borrar{background:none;border:1px solid #cfd8d1;border-radius:8px;padding:5px 10px;cursor:pointer;font:600 12px 'Raleway',sans-serif;color:#7a3d0c}
+@media(max-width:800px){.costo-form{grid-template-columns:1fr 1fr}.costo-form p,.costo-form .ancho{grid-column:span 2}.costo-tot{grid-template-columns:1fr}}
+/* con 8 solapas no entra el cartel de modo admin: el botón "Salir de modo admin" ya lo indica */
+#admin-badge{display:none!important}
+@media(min-width:1101px){#sidebar{gap:16px!important;padding-left:20px!important;padding-right:20px!important}nav{gap:14px!important}.nav-item{font-size:14px!important}.sb-logo-text p{display:none}#refresh-btn,#admin-btn,#logout-btn{padding:8px 10px!important;font-size:12px!important}}
 </style>
 </head>
 <body>
@@ -363,6 +381,9 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
       Productos
     </button>
+    <button class="nav-item" id="nav-costos" style="display:none" onclick="goTab('costos',this)">
+      Costos
+    </button>
   </nav>
 
   <div class="sb-footer">
@@ -388,6 +409,13 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
     <input type="password" id="login-pass" placeholder="Contraseña" onkeydown="if(event.key==='Enter')intentarLogin()"/>
     <button onclick="intentarLogin()">Entrar</button>
     <div id="login-error"></div>
+    <details id="socio-box">
+      <summary>Ingreso de socios</summary>
+      <input type="email" id="socio-mail" placeholder="Email" autocomplete="username"/>
+      <input type="password" id="socio-pass" placeholder="Tu contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginSocio()"/>
+      <button onclick="loginSocio()">Entrar como socio</button>
+      <div id="socio-error"></div>
+    </details>
   </div>
 </div>
 
@@ -569,6 +597,23 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
   </div>
 
   <!-- TAB: ALERTAS -->
+  <div id="tab-costos" class="tab-panel">
+    <div class="page-header"><h1>Costos</h1><p>Gastos de la plantación por mes y por año. Solo los ven los socios.</p></div>
+    <form id="costo-form" class="card costo-form" onsubmit="guardarCosto(event)">
+      <label>Fecha<input type="date" id="c-fecha" required></label>
+      <label>Categoría<select id="c-cat"><option>Personal</option><option>Fertilizantes</option><option>Fitosanitarios</option><option>Combustible</option><option>Maquinaria y reparaciones</option><option>Riego y energía</option><option>Asesoramiento</option><option>Impuestos y seguros</option><option>Inversiones</option><option>Otros</option></select></label>
+      <label class="ancho">Detalle<input type="text" id="c-desc" maxlength="200" placeholder="Qué se pagó"></label>
+      <label>Monto<input type="number" id="c-monto" min="0.01" step="0.01" required></label>
+      <label>Moneda<select id="c-mon"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+      <button type="submit">Guardar gasto</button>
+      <p id="c-msg" role="status"></p>
+    </form>
+    <div class="costo-tot" id="c-tot"></div>
+    <div class="card"><div class="card-title">Por mes</div><div class="tbl-wrap" id="c-mes"></div></div>
+    <div class="card"><div class="card-title">Por año</div><div class="tbl-wrap" id="c-anio"></div></div>
+    <div class="card"><div class="card-title">Todos los gastos</div><div class="tbl-wrap" id="c-lista"></div></div>
+  </div>
+
   <div id="tab-alertas" class="tab-panel">
     <div class="page-header"><h1>Alertas</h1><p>Mensajes, registros sin clasificar y jobs fallidos</p></div>
     <div class="card" style="margin-bottom:16px">
@@ -624,7 +669,51 @@ function intentarLogin(){
   }
 }
 
+// Socios: cada uno entra con su cuenta de Supabase; la base solo les muestra los costos a ellos
+const SOCIO_KEY = "las40_socio";
+const socioSesion = () => { try{ return JSON.parse(sessionStorage.getItem(SOCIO_KEY)); }catch(e){ return null; } };
+function mostrarSocio(){
+  const es = !!socioSesion();
+  document.getElementById("nav-costos").style.display = es ? "" : "none";
+  if(!es && document.getElementById("tab-costos").classList.contains("active")) goTab("resumen",document.querySelector(".nav-item"));
+}
+async function authToken(tipo, datos){
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${tipo}`,{method:"POST",headers:{"apikey":SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify(datos)});
+  if(!res.ok) throw new Error("auth "+res.status);
+  const j = await res.json();
+  sessionStorage.setItem(SOCIO_KEY, JSON.stringify({token:j.access_token, refresh:j.refresh_token}));
+}
+async function sbSocio(ruta, opciones={}, reintento=true){
+  const ses = socioSesion(); if(!ses) throw new Error("sin sesión");
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${ruta}`,{...opciones,headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":`Bearer ${ses.token}`,"Content-Type":"application/json","Prefer":"return=representation"}});
+  if(res.status===401 && reintento){
+    try{ await authToken("refresh_token",{refresh_token:ses.refresh}); }
+    catch(e){ cerrarSesion(); throw e; }
+    return sbSocio(ruta, opciones, false);
+  }
+  if(!res.ok) throw new Error(ruta.split("?")[0]+" "+res.status);
+  return res.json();
+}
+async function loginSocio(){
+  const err=document.getElementById("socio-error"), pass=document.getElementById("socio-pass");
+  err.textContent="Entrando…";
+  try{
+    await authToken("password",{email:document.getElementById("socio-mail").value.trim(), password:pass.value});
+  }catch(e){ err.textContent = e.message==="auth 400" ? "Email o contraseña incorrectos" : "No se pudo conectar. Probá de nuevo."; return; }
+  let filas;
+  try{ filas = await sbSocio("socios?select=nombre"); }catch(e){ filas=[]; }
+  if(!filas.length){ sessionStorage.removeItem(SOCIO_KEY); err.textContent="Esta cuenta todavía no está habilitada como socio."; return; }
+  pass.value=""; err.textContent="";
+  sessionStorage.setItem(LOGIN_KEY,"1"); sessionStorage.setItem(ADMIN_KEY,"1");
+  document.getElementById("login-screen").classList.add("hidden");
+  actualizarModoAdmin(); mostrarSocio();
+}
+
 function cerrarSesion(){
+  sessionStorage.removeItem(SOCIO_KEY);
+  ["c-tot","c-mes","c-anio","c-lista"].forEach(id=>document.getElementById(id).innerHTML="");
+  delete loaded.costos;
+  mostrarSocio();
   sessionStorage.removeItem(LOGIN_KEY);
   sessionStorage.removeItem(ADMIN_KEY);
   document.getElementById("login-screen").classList.remove("hidden");
@@ -668,6 +757,8 @@ function actualizarModoAdmin(){
 
 // Verificar al cargar
 checkAuth();
+actualizarModoAdmin();
+document.getElementById("nav-costos").style.display = socioSesion() ? "" : "none";
 
 // ============================================================
 // Config
@@ -812,6 +903,7 @@ async function loadTab(tab){
     if(tab==="monte")       await loadMonte();
     if(tab==="alertas")     await loadAlertas();
     if(tab==="productos")   await loadProductos();
+    if(tab==="costos")      await loadCostos();
   } catch(e){ console.error(e); }
   document.getElementById("last-upd").textContent = "Actualizado: "+fmtDT(new Date().toISOString());
   setRefreshing(false);
@@ -1707,6 +1799,58 @@ async function loadAlertas(){
   document.getElementById("tbl-failed-jobs").innerHTML = failedJobs.length
     ? `<table>${headFailed}<tbody>${bodyFailed}</tbody></table>`
     : emptyState("Sin jobs fallidos");
+}
+
+// ============================================================
+// COSTOS (solo socios)
+// ============================================================
+const plata = (n,m) => new Intl.NumberFormat("es-AR",{style:"currency",currency:m,maximumFractionDigits:0}).format(n);
+let _costos=[];
+async function loadCostos(){
+  const f=document.getElementById("c-fecha"); if(!f.value) f.value=new Date().toLocaleDateString("en-CA");
+  try{ _costos = await sbSocio("costos?select=id,fecha,categoria,descripcion,monto,moneda&order=fecha.desc&limit=5000"); }
+  catch(e){ document.getElementById("c-lista").innerHTML=emptyState("No se pudieron leer los costos. Volvé a ingresar como socio."); return; }
+  pintarCostos();
+}
+function sumar(filas){ const t={ARS:0,USD:0}; filas.forEach(c=>t[c.moneda]+=Number(c.monto)); return t; }
+const totalTxt = t => [t.ARS?plata(t.ARS,"ARS"):null, t.USD?plata(t.USD,"USD"):null].filter(Boolean).join(" + ") || "—";
+function tablaPeriodo(largo, rotulo){
+  const g={}; _costos.forEach(c=>{ const k=c.fecha.slice(0,largo); (g[k]=g[k]||[]).push(c); });
+  const filas=Object.keys(g).sort().reverse();
+  if(!filas.length) return emptyState("Todavía no hay gastos cargados");
+  return `<table><thead><tr><th>${rotulo}</th><th>Pesos</th><th>Dólares</th></tr></thead><tbody>`+filas.map(k=>{
+    const t=sumar(g[k]);
+    const nombre = largo===7 ? new Date(k+"-15T12:00:00").toLocaleDateString("es-AR",{month:"long",year:"numeric"}) : k;
+    return `<tr><td>${nombre}</td><td>${t.ARS?plata(t.ARS,"ARS"):"—"}</td><td>${t.USD?plata(t.USD,"USD"):"—"}</td></tr>`;
+  }).join("")+`</tbody></table>`;
+}
+function pintarCostos(){
+  const hoy=new Date().toLocaleDateString("en-CA");
+  document.getElementById("c-tot").innerHTML=[["Este mes",hoy.slice(0,7)],["Este año",hoy.slice(0,4)],["Histórico",""]]
+    .map(([n,pref])=>`<div><h3>${n}</h3><strong>${totalTxt(sumar(_costos.filter(c=>c.fecha.startsWith(pref))))}</strong></div>`).join("");
+  document.getElementById("c-mes").innerHTML=tablaPeriodo(7,"Mes");
+  document.getElementById("c-anio").innerHTML=tablaPeriodo(4,"Año");
+  document.getElementById("c-lista").innerHTML=_costos.length
+    ? `<table><thead><tr><th>Fecha</th><th>Categoría</th><th>Detalle</th><th>Monto</th><th></th></tr></thead><tbody>`+_costos.map(c=>`<tr><td>${fmtD(c.fecha)}</td><td>${esc(c.categoria)}</td><td>${esc(c.descripcion??"—")}</td><td>${plata(c.monto,c.moneda)}</td><td><button type="button" class="c-borrar" onclick="borrarCosto('${c.id}')">Borrar</button></td></tr>`).join("")+`</tbody></table>`
+    : emptyState("Todavía no hay gastos cargados");
+}
+async function guardarCosto(e){
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value, msg=document.getElementById("c-msg"), btn=e.target.querySelector("button[type=submit]");
+  btn.disabled=true;
+  try{
+    await sbSocio("costos",{method:"POST",body:JSON.stringify({fecha:v("c-fecha"),categoria:v("c-cat"),descripcion:v("c-desc").trim()||null,monto:Number(v("c-monto")),moneda:v("c-mon")})});
+    document.getElementById("c-desc").value=""; document.getElementById("c-monto").value="";
+    msg.textContent="Gasto guardado.";
+    await loadCostos();
+  }catch(err){ msg.textContent="No se guardó. Revisá la conexión y volvé a probar."; }
+  btn.disabled=false;
+}
+async function borrarCosto(id){
+  const c=_costos.find(x=>x.id===id);
+  if(!c || !confirm(`¿Borrar el gasto de ${plata(c.monto,c.moneda)} del ${fmtD(c.fecha)}?`)) return;
+  try{ await sbSocio(`costos?id=eq.${id}`,{method:"DELETE"}); await loadCostos(); }
+  catch(e){ alert("No se pudo borrar. Probá de nuevo."); }
 }
 
 // ============================================================
