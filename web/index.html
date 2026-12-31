@@ -567,7 +567,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
       </label>
     </div>
     <!-- Layer selector -->
-    <p class="gas-aviso"><b>Caño de gas:</b> la posición marcada es estimada y está incompleta (falta la fila M). No usar el mapa para decidir dónde excavar.</p>
+    <p class="gas-aviso"><b>Caño de gas:</b> traza verificada. El mapa no tiene marcada la fila M: entre la N y la L el caño sigue pasando.</p>
     <!-- Layer selector -->
     <div id="monte-layers" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
     <!-- Zoom controls -->
@@ -1411,7 +1411,7 @@ const M_COL_IDX = Object.fromEntries(M_COLS.map((c,i)=>[c,i]));
 const M_STEP = 4.5, M_CS = 4, M_COL_H = 24, M_ROW_W = 36, M_SEP_H = 28;
 
 // Una celda GAS por columna — tubo diagonal que cruza el lote nuevo.
-// M-131, J-132, C-134 interpolados de la diagonal: VERIFICAR contra el mapa real.
+// Traza verificada (dicho por Alfonso, 31/12/2026). Falta saber la planta de la fila M.
 const M_GAS = new Set([
   "X-126",
   "W-127", "V-127", "U-127",
