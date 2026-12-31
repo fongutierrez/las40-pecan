@@ -337,6 +337,20 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
 /* con 8 solapas no entra el cartel de modo admin: el botón "Salir de modo admin" ya lo indica */
 #admin-badge{display:none!important}
 @media(min-width:1101px){#sidebar{gap:16px!important;padding-left:20px!important;padding-right:20px!important}nav{gap:14px!important}.nav-item{font-size:14px!important}.sb-logo-text p{display:none}#refresh-btn,#admin-btn,#logout-btn{padding:8px 10px!important;font-size:12px!important}}
+#aviso-red{background:#fbe3d6;border:1px solid #c8432b;color:#7a2410;border-radius:12px;padding:12px 16px;margin:12px 0;font-weight:600}
+#aviso-red[hidden]{display:none}
+.avisos{background:#fff6dc;border:1px solid #e3a31a;border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.6}
+.avisos>b{display:block}
+.pie{font-size:13px;margin-top:10px}
+.gas-aviso{font-size:13px;background:#fff6dc;border:1px solid #e3a31a;border-radius:10px;padding:9px 12px;margin-bottom:12px}
+.costo-form small{font-weight:600;color:#124733;min-height:1em}
+.monte-fila{display:flex;gap:14px;align-items:flex-start}
+#last-upd{display:block!important}
+@media(max-width:900px){.monte-fila{flex-direction:column;align-items:stretch}#tree-panel{width:100%!important;position:static!important}#tree-panel-body{max-height:50vh}}
+.falta{font-size:12px;font-weight:500}
+#c-cancelar{background:#fff!important;color:#124733!important;border:1px solid #cfd8d1!important}
+#c-cancelar[hidden]{display:none}
+@media(max-width:600px){.hero{min-height:0!important;height:auto!important;padding-top:72px!important;padding-bottom:20px!important}.hero h1{font-size:28px!important}}
 </style>
 </head>
 <body>
@@ -418,6 +432,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
 
 <!-- MAIN -->
 <main id="main">
+  <div id="aviso-red" role="alert" hidden></div>
 
   <!-- TAB: RESUMEN -->
   <div id="tab-resumen" class="tab-panel active">
@@ -428,20 +443,22 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
         <p class="hero-date">Resumen de campo al <span id="hoy"></span></p>
       </div>
     </div>
+    <div id="avisos-r"></div>
     <div id="reminders-r"></div>
     <h2 class="titulo">Qué mirar hoy</h2>
     <div class="decide">
-      <button onclick="goTab('monte',document.querySelectorAll('.nav-item')[4])"><h3>Filas sin fumigar</h3><strong id="d-fum">—</strong><p id="d-fum-sub">hace más de 30 días</p></button>
+      <button onclick="goTab('monte',document.querySelectorAll('.nav-item')[4])"><h3>Filas sin tratar el árbol</h3><strong id="d-fum">—</strong><p id="d-fum-sub">hace más de 30 días</p></button>
       <button onclick="goTab('monte',document.querySelectorAll('.nav-item')[4])"><h3>Filas sin cortar el pasto</h3><strong id="d-pasto">—</strong><p id="d-pasto-sub">hace más de 30 días</p></button>
       <button onclick="goTab('clima',document.querySelectorAll('.nav-item')[2])"><h3>Lluvia en 30 días</h3><strong id="d-lluvia">—</strong><p id="d-lluvia-sub"></p></button>
       <button onclick="goTab('actividades',document.querySelectorAll('.nav-item')[1])"><h3>Último reporte</h3><strong id="d-rep">—</strong><p id="d-rep-sub"></p></button>
     </div>
-    <p class="decide-nota">Se cuentan las filas con algo pendiente: en cada lote, una fila está hecha si en los últimos 30 días se trabajó al menos la mitad de sus plantas. <span id="d-pend"></span></p>
+    <p class="decide-nota">Se cuentan las filas con algo pendiente: en cada lote, una fila está hecha si en los últimos 30 días se trabajó al menos la mitad de sus plantas. El herbicida (glifosato, paraquat) y la urea no cuentan como tratamiento al árbol. <span id="d-pend"></span></p>
     <h2 class="titulo">El campo</h2>
     <div class="mosaico"><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg')" onclick="goTab('actividades',document.querySelectorAll('.nav-item')[1])"><span>El trabajo</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg')" onclick="goTab('monte',document.querySelectorAll('.nav-item')[4])"><span>El monte</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Pecan_Groves_La_Luz_New_Mexico.jpg/1920px-Pecan_Groves_La_Luz_New_Mexico.jpg')" onclick="goTab('clima',document.querySelectorAll('.nav-item')[2])"><span>El clima</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif/lossy-page1-1920px-Results_of_a_pecan_harvest_in_Texas_LCCN2011632441.tif.jpg')" onclick="goTab('maquinaria',document.querySelectorAll('.nav-item')[3])"><span>Las máquinas</span></button><button style="--img:url('https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Mature_Pecan_orchard%2C_Missouri.jpg/1920px-Mature_Pecan_orchard%2C_Missouri.jpg')" onclick="goTab('productos',document.querySelectorAll('.nav-item')[6])"><span>Los productos</span></button></div>
     <section><div class="filas-head"><div><h2 class="titulo">Las filas del monte</h2><p>Cada barra es una fila, de la X a la A, con su altura según la cantidad de plantas. Tocá una para ir al mapa.</p></div>
       <div class="leyenda-var"><span><i style="background:#124733"></i>Pawnee</span><span><i style="background:#2f7a4f"></i>Desirable</span><span><i style="background:#8fb23f"></i>Sumner</span><span><i style="background:#7a4b26"></i>Forkert</span></div></div></section>
     <div id="filas"></div>
+    <div id="ingeniero-r"></div>
     <div class="banda"><h2 class="titulo">Lo último en el campo</h2>
     <div class="two-col">
       <div class="card">
@@ -486,7 +503,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
     <div class="page-header"><h1>Clima</h1><p>Temperatura y lluvia registradas por operarios</p></div>
     <div class="climate-kpi">
       <div class="kpi b"><div class="kpi-label">Temp. promedio período</div><div class="kpi-val" id="k-temp">—</div><div class="kpi-sub" id="k-temp-sub">promedio máximas</div></div>
-      <div class="kpi g"><div class="kpi-label">Días sin lluvia</div><div class="kpi-val" id="k-seco">—</div><div class="kpi-sub">consecutivos</div></div>
+      <div class="kpi g"><div class="kpi-label">Días sin lluvia</div><div class="kpi-val" id="k-seco">—</div><div class="kpi-sub">desde la última lluvia anotada</div></div>
     </div>
     <div class="filters" style="margin-bottom:16px">
       <label style="font-size:12px;color:var(--text2);align-self:center">Período:</label>
@@ -510,7 +527,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
       <div id="chart-semanas"><div class="sk" style="height:80px"></div></div>
     </div>
     <div class="card">
-      <div class="card-title">Temperatura y lluvia — últimos 30 días</div>
+      <div class="card-title" id="title-clima">Temperatura y lluvia — últimos 30 días</div>
       <div id="chart-temp-lluvia"><div class="sk" style="height:160px"></div></div>
     </div>
   </div>
@@ -539,6 +556,8 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
       </label>
     </div>
     <!-- Layer selector -->
+    <p class="gas-aviso"><b>Caño de gas:</b> la posición marcada es estimada y está incompleta (falta la fila M). No usar el mapa para decidir dónde excavar.</p>
+    <!-- Layer selector -->
     <div id="monte-layers" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
     <!-- Zoom controls -->
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
@@ -546,10 +565,10 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
       <span id="zoom-label" style="font-size:12px;color:var(--text2);min-width:32px;text-align:center">2×</span>
       <button class="zoom-btn" onclick="monteZoom(+1)" title="Acercar">+</button>
       <button class="zoom-btn" onclick="monteZoom(0)" title="Restablecer" style="width:auto;padding:0 10px;font-size:11px">↺</button>
-      <span style="font-size:11px;color:var(--text3);margin-left:6px">Hover → tooltip · Click → historial del árbol</span>
+      <span style="font-size:12px;color:var(--text3);margin-left:6px">Tocá un árbol para ver su historial</span>
     </div>
     <!-- Map + detail panel -->
-    <div style="display:flex;gap:14px;align-items:flex-start">
+    <div class="monte-fila">
       <div style="flex:1;min-width:0">
         <div id="monte-map-area" style="max-height:72vh">
           <div id="monte-map-inner" style="transform-origin:top left;display:inline-block">
@@ -601,18 +620,23 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
       <label>Fecha de pago<input type="date" id="c-fecha" required onchange="ajustarForm()"></label>
       <label>Categoría<select id="c-cat"><option>Personal</option><option>Combustible</option><option>Riego y energía</option><option>Fertilizantes</option><option>Fitosanitarios</option><option>Maquinaria y reparaciones</option><option>Asesoramiento y análisis</option><option>Impuestos y seguros</option><option>Equipos e infraestructura</option><option>Implantación del monte</option><option>Campo</option><option>Otros</option></select></label>
       <label class="ancho">Detalle<input type="text" id="c-desc" maxlength="200" placeholder="Qué se pagó"></label>
-      <label>Monto<input type="number" id="c-monto" min="0.01" step="0.01" required></label>
+      <label>Monto (sin IVA si se recupera)<input type="text" inputmode="decimal" id="c-monto" required oninput="verMonto(this)"><small></small></label>
       <label>Moneda<select id="c-mon"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
+      <label class="c-extra">Dólar de ese día ($ por US$)<input type="text" inputmode="decimal" id="c-tc" oninput="verMonto(this)" placeholder="Para sumar en dólares"><small></small></label>
+      <label class="c-extra">Lote<select id="c-lote"><option value="">Todo el campo</option><option>Lote viejo</option><option>Lote nuevo</option></select></label>
       <label class="c-x" data-t="mensual anual inversion"><span id="c-desde-rot">Mes al que corresponde</span><input type="month" id="c-desde" onchange="this.dataset.manual=1"></label>
       <label class="c-x" data-t="anual">Meses que cubre<input type="number" id="c-meses" min="1" max="60" step="1" value="12"></label>
       <label class="c-x" data-t="inversion">Vida útil (años)<input type="number" id="c-vida" min="1" max="50" step="1" value="10"></label>
-      <label class="c-x" data-t="inversion">Valor residual<input type="number" id="c-resid" min="0" step="0.01" value="0"></label>
+      <label class="c-x" data-t="inversion">Valor residual<input type="text" inputmode="decimal" id="c-resid" value="0" oninput="verMonto(this)"><small></small></label>
       <label class="c-x c-check" data-t="inversion"><input type="checkbox" id="c-pend" onchange="ajustarForm()"> Todavía no se empieza a amortizar</label>
-      <button type="submit">Guardar gasto</button>
+      <button type="submit" id="c-guardar">Guardar gasto</button>
+      <button type="button" id="c-cancelar" onclick="dejarDeEditar()" hidden>Cancelar la corrección</button>
       <p id="c-msg" role="status"></p>
       <p class="c-ayuda c-x" data-t="inversion">Vida útil orientativa, a confirmar con el contador: tractor y shaker 10 años, bomba y riego 10 a 15, monte 30. Para el monte, marcá que todavía no se amortiza hasta la primera cosecha comercial. Conviene cargar las inversiones en dólares.</p>
     </form>
     <div class="costo-tot" id="c-tot"></div>
+    <p class="pie" id="c-desde-cuando"></p>
+    <div class="card c-extra"><div class="card-title">Costo de este año por lote</div><div class="tbl-wrap" id="c-por-lote"></div></div>
     <div class="card"><div class="card-title">Costo de cada mes, últimos 12</div><div class="tbl-wrap" id="c-mes"></div></div>
     <div class="card"><div class="card-title">Costo de este año por categoría</div><div class="tbl-wrap" id="c-rubro"></div></div>
     <div class="card"><div class="card-title">Costo y plata gastada por año</div><div class="tbl-wrap" id="c-anio"></div></div>
@@ -621,18 +645,22 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
   </div>
 
   <div id="tab-alertas" class="tab-panel">
-    <div class="page-header"><h1>Alertas</h1><p>Mensajes, registros sin clasificar y jobs fallidos</p></div>
+    <div class="page-header"><h1>Alertas</h1><p>Mensajes recibidos y lo que conviene revisar</p></div>
     <div class="card" style="margin-bottom:16px">
-      <div class="card-title">Todos los mensajes recibidos</div>
+      <div class="card-title">Últimos mensajes recibidos</div>
       <div id="msg-log"></div>
     </div>
     <div class="card" style="margin-bottom:16px">
-      <div class="card-title">Registros sin clasificar</div>
+      <div class="card-title">Mensajes que el bot no entendió</div>
       <div class="tbl-wrap" id="tbl-nc"></div>
     </div>
     <div class="card">
-      <div class="card-title">Jobs fallidos (requieren reintento)</div>
+      <div class="card-title">Mensajes que fallaron</div>
       <div class="tbl-wrap" id="tbl-failed-jobs"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">Registros dudosos para revisar (confianza menor a 80%)</div>
+      <div class="tbl-wrap" id="tbl-dudosos"></div>
     </div>
   </div>
 
@@ -666,14 +694,16 @@ async function intentarLogin(){
   if(!val) return;
   err.textContent="Entrando…";
   // primero se prueba como administrador; si no, como empleado
-  let admin=false;
+  let admin=false, sinRed=false;
   try{
     await authToken("password",{email:ADMIN_MAIL, password:val});
     admin=(await sbSocio("socios?select=nombre")).length>0;
-  }catch(e){}
+  }catch(e){ sinRed = !/ 40[013]$/.test(e.message); }
   if(!admin) sessionStorage.removeItem(SOCIO_KEY);
   if(!admin && val!==LOGIN_PWD){
-    err.textContent="Contraseña incorrecta"; input.value=""; input.focus(); return;
+    err.textContent = sinRed ? "No se pudo conectar. Probá de nuevo." : "Contraseña incorrecta";
+    if(!sinRed) input.value="";
+    input.focus(); return;
   }
   err.textContent=""; input.value="";
   sessionStorage.setItem(LOGIN_KEY,"1");
@@ -711,8 +741,8 @@ async function sbSocio(ruta, opciones={}, reintento=true){
 }
 function cerrarSesion(){
   sessionStorage.removeItem(SOCIO_KEY);
-  ["c-tot","c-mes","c-anio","c-lista"].forEach(id=>document.getElementById(id).innerHTML="");
-  delete loaded.costos;
+  ["c-tot","c-mes","c-rubro","c-por-lote","c-desde-cuando","c-anio","c-inv","c-lista"].forEach(id=>document.getElementById(id).innerHTML="");
+  delete loaded.costos; _costos=[];
   mostrarSocio();
   sessionStorage.removeItem(LOGIN_KEY);
   document.getElementById("login-screen").classList.remove("hidden");
@@ -751,7 +781,31 @@ async function sb(table, params = {}) {
   return res.json();
 }
 
-// Escritura (PATCH para actualizar, POST con merge-duplicates para upsert)
+// Trae todas las filas: la base corta cada respuesta en 1000
+async function paginar(pedir){
+  const todo=[];
+  for(let off=0; off<50000; off+=1000){ const f=await pedir(off); todo.push(...f); if(f.length<1000) break; }
+  return todo;
+}
+// Todos los registros, ordenados por la fecha del trabajo (no por la de carga)
+async function registros(){
+  const filas = await paginar(off=>sb("registros_trabajo",{select:"created_at,actividad,confianza,clasificado,campos",order:"created_at.desc",limit:"1000",offset:String(off)}));
+  return filas.sort((a,b)=>(diaDe(b)??"").localeCompare(diaDe(a)??""));
+}
+const haceDias = n => { const d=new Date(); d.setDate(d.getDate()-n); return d.toLocaleDateString("en-CA"); };
+const diasEntre = (desde,hasta=new Date().toLocaleDateString("en-CA")) => Math.round((new Date(hasta)-new Date(desde))/86400000);
+// Montos como se escriben acá: 950.000 · 1.200.000,50 · 950000.50
+function num(v){
+  let t=String(v??"").replace(/[\s$]/g,"");
+  if(!t) return NaN;
+  if(t.includes(",")) t=t.replace(/\./g,"").replace(",",".");
+  else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,"");
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+}
+function verMonto(input){
+  const n=num(input.value), eco=input.parentElement.querySelector("small");
+  eco.textContent = !input.value ? "" : isNaN(n) ? "No se entiende el número" : "Se guarda: "+n.toLocaleString("es-AR",{maximumFractionDigits:2});
+}
 
 // ============================================================
 // Utils
@@ -853,14 +907,21 @@ async function loadTab(tab){
     if(tab==="alertas")     await loadAlertas();
     if(tab==="productos")   await loadProductos();
     if(tab==="costos")      await loadCostos();
-  } catch(e){ console.error(e); }
-  document.getElementById("last-upd").textContent = "Actualizado: "+fmtDT(new Date().toISOString());
+    avisoConexion("");
+    document.getElementById("last-upd").textContent = "Actualizado: "+fmtDT(new Date().toISOString());
+  } catch(e){
+    console.error(e); delete loaded[tab];
+    avisoConexion("Sin conexión con la base. Lo que ves puede estar incompleto: probá de nuevo.");
+  }
   setRefreshing(false);
 }
 
 // ============================================================
 // RESUMEN
 // ============================================================
+function avisoConexion(txt){
+  const a=document.getElementById("aviso-red"); a.textContent=txt; a.hidden=!txt;
+}
 function plantasPorFila(col){
   const lista=[];
   for(let f=1;f<=186;f++){ if(f>M_MAX_FILA_VIEJO[col] && f<101) continue; if(!mEsCeldaInvalida(col,f)) lista.push(f); }
@@ -881,6 +942,30 @@ function pintarAtraso(id, monte, esDeEsteTipo, diasDesde){
   document.getElementById(id).textContent = filas.size;
   document.getElementById(id+"-sub").innerHTML = lotes.map(l=>`${l.nombre}: ${!l.atrasadas.length?"al día":l.atrasadas.length===M_COLS.length?"todas pendientes":rangosDeFilas(l.atrasadas)}`).join("<br>");
 }
+const esTratamientoArbol = a => ["fumigacion_zinc","fumigacion_cobre","fumigacion_bifentrin","fumigar_clorpirifos","tirar_fipronil"].includes(a);
+// Una lluvia avisada por dos personas es una sola: se toma el mayor valor de cada día
+function mmPorDia(rows){
+  const d={};
+  rows.forEach(r=>{ const k=diaDe(r), v=Number(r.campos?.mm_lluvia??0); if(k&&v>0) d[k]=Math.max(d[k]??0, v); });
+  return d;
+}
+function pintarAvisos(svc, fallidos){
+  const vistos=new Set(), av=[];
+  svc.filter(x=>x.clase!=="arreglo").forEach(x=>{
+    if(vistos.has(x.maquinaria)) return; vistos.add(x.maquinaria);
+    if(!x.proximo_service) return;
+    const d=diasEntre(hoyISO(), x.proximo_service), m=esc(x.maquinaria.replace(/_/g," "));
+    if(d<0) av.push(`Service vencido: <b>${m}</b>, desde el ${fmtD(x.proximo_service)}.`);
+    else if(d<=15) av.push(`Service de <b>${m}</b> ${d===0?"vence hoy":"en "+d+" días"}.`);
+  });
+  if(fallidos.length) av.push(`Hay <b>${fallidos.length}</b> mensajes de WhatsApp que no se pudieron procesar (ver Alertas).`);
+  document.getElementById("avisos-r").innerHTML = av.length ? `<div class="avisos"><b>Para resolver</b>${av.map(t=>`<div>${t}</div>`).join("")}</div>` : "";
+}
+function pintarIngeniero(obs){
+  const omitir=/^(id|created_at|updated_at|fecha|.*_id|confianza)$/;
+  document.getElementById("ingeniero-r").innerHTML = obs.length ? `<h2 class="titulo">Lo que anotó el ingeniero</h2>`+obs.map(o=>`<div class="avisos"><b>${fmtD(o.fecha??o.created_at)}</b>${
+    Object.entries(o).filter(([k,v])=>!omitir.test(k) && v!=null && v!=="" && typeof v!=="object").map(([k,v])=>`<div>${esc(k.replace(/_/g," "))}: ${esc(v)}</div>`).join("")}</div>`).join("") : "";
+}
 // ["A","B","C","F"] -> "A a C, F"
 function rangosDeFilas(cols){
   const grupos=[];
@@ -889,16 +974,21 @@ function rangosDeFilas(cols){
 }
 
 async function loadResumen(){
-  const [todos, ultimos, sinClas, log30, climo60, prodComb, movs, monte] = await Promise.all([
-    sb("registros_trabajo",{select:"created_at,campos",order:"created_at.desc",limit:"1"}),
-    sb("registros_trabajo",{select:"created_at,actividad,confianza,campos",order:"created_at.desc",limit:"10"}),
-    sb("registros_trabajo",{select:"id",clasificado:"eq.false",limit:"500"}),
-    sb("registros_trabajo",{select:"actividad",created_at:`gte.${isoDesde(30)}`,limit:"1000"}),
-    sb("registros_trabajo",{select:"created_at,actividad,campos",created_at:`gte.${isoDesde(60)}`,order:"created_at.desc",limit:"1000"}).catch(()=>[]),
+  const [todos, prodComb, movs, monte, svc, fallidos, obs] = await Promise.all([
+    registros(),
     sb("productos",{select:"id,nombre,stock_actual,stock_minimo,categoria",categoria:"eq.combustible"}).catch(()=>[]),
     sb("stock_movimientos",{select:"producto_id,created_at",order:"created_at.desc",limit:"500"}).catch(()=>[]),
     sb("rpc/monte_estado",{p_desde:"2000-01-01"}).catch(()=>null),
+    sb("maquinaria_service",{select:"maquinaria,clase,proximo_service,fecha_service",order:"fecha_service.desc",limit:"500"}).catch(()=>[]),
+    sb("webhook_jobs",{select:"id",status:"eq.failed",limit:"100"}).catch(()=>[]),
+    sb("observaciones_ingeniero",{select:"*",order:"created_at.desc",limit:"3"}).catch(()=>[]),
   ]);
+  const ultimos = todos.slice(0,10);
+  const sinClas = todos.filter(r=>r.clasificado===false);
+  const log30 = todos.filter(r=>diaDe(r)>=haceDias(30));
+  const climo60 = todos.filter(r=>diaDe(r)>=haceDias(60));
+  pintarAvisos(svc, fallidos);
+  pintarIngeniero(obs);
 
   // Parallel load of alerts separately
   const alerts = await sb("message_log",{select:"whatsapp_message_id,tipo_mensaje,timestamp,created_at",order:"created_at.desc",limit:"5"}).catch(()=>[]);
@@ -912,15 +1002,14 @@ async function loadResumen(){
   if(todos.length){ const f=diaDe(todos[0]); $("d-rep").textContent=haceTxt(diasDesde(f)); $("d-rep-sub").textContent=fmtD(f); }
   else { $("d-rep").textContent="—"; $("d-rep-sub").textContent="sin reportes"; }
 
-  const d30 = new Date(); d30.setDate(d30.getDate()-30);
-  const lluvias = climo60.filter(r=>diaDe(r)>=d30.toLocaleDateString("en-CA") && llovio(r));
-  const mm = lluvias.reduce((t,r)=>t+Number(r.campos?.mm_lluvia??0),0);
+  const lluvias = log30.filter(llovio);
+  const mm = Object.values(mmPorDia(lluvias)).reduce((t,v)=>t+v,0);
   const diasLluvia = [...new Set(lluvias.map(diaDe))].sort();
   $("d-lluvia").textContent = mm>0 ? `${Math.round(mm)} mm` : diasLluvia.length ? `${diasLluvia.length} ${diasLluvia.length===1?"día":"días"}` : "Sin datos";
   $("d-lluvia-sub").textContent = diasLluvia.length ? `${mm>0?"":"con lluvia, sin mm anotados. "}Última: ${fmtD(diasLluvia[diasLluvia.length-1])}` : "no hay lluvia anotada";
 
   if(monte && monte.length){
-    pintarAtraso("d-fum", monte, a=>a.startsWith("fumig"), diasDesde);
+    pintarAtraso("d-fum", monte, esTratamientoArbol, diasDesde);
     pintarAtraso("d-pasto", monte, a=>a.startsWith("cortar_pasto"), diasDesde);
   } else {
     ["d-fum","d-pasto"].forEach(id=>{ $(id).textContent="—"; $(id+"-sub").textContent="no se pudo leer el mapa"; });
@@ -972,10 +1061,7 @@ async function loadResumen(){
 // ACTIVIDADES
 // ============================================================
 async function loadActividades(){
-  const rows = await sb("registros_trabajo",{
-    select:"created_at,actividad,confianza,clasificado,campos",
-    order:"created_at.desc",limit:"1000"
-  });
+  const rows = await registros();
 
   // Populate filters
   const trabSet=new Set(), mesSet=new Set();
@@ -988,6 +1074,7 @@ async function loadActividades(){
   ftrab.innerHTML=`<option value="">Todos los trabajadores</option>`+[...trabSet].sort().map(t=>`<option>${esc(t)}</option>`).join("");
   fmes.innerHTML=`<option value="">Todos los meses</option>`+[...mesSet].sort().reverse().map(m=>`<option>${m}</option>`).join("");
 
+  let tope=200;
   const render=()=>{
     const tv=ftrab.value, mv=fmes.value;
     const filtered=rows.filter(r=>{
@@ -999,16 +1086,17 @@ async function loadActividades(){
     document.getElementById("chart-a").innerHTML = cuadroTareas(tv ? rows.filter(r=>(r.campos?.trabajador_nombre??"").split(", ").includes(tv)) : rows);
     // Tabla
     document.getElementById("tbl-a").innerHTML = filtered.length
-      ? tablaRegistros(filtered.slice(0,200))
+      ? tablaRegistros(filtered.slice(0,tope)) + (filtered.length>tope?`<p class="pie">Se ven ${tope} de ${filtered.length}. <button type="button" class="c-borrar" id="ver-mas">Ver más</button></p>`:`<p class="pie">${filtered.length} registros.</p>`)
       : emptyState("Sin registros con estos filtros");
   };
   ftrab.onchange=render; fmes.onchange=render;
+  document.getElementById("tbl-a").onclick=e=>{ if(e.target.id==="ver-mas"){ tope+=500; render(); } };
   render();
 }
 
 // Una fila por tarea: días de cada semana en que se hizo y cuánto hace de la última vez
 function cuadroTareas(rows){
-  const aDia = iso => Math.round(new Date(iso+"T12:00:00").getTime()/86400000);
+  const aDia = iso => Math.round(Date.parse(iso+"T00:00:00Z")/86400000);
   const hoy = new Date(), hoyN = aDia(hoy.toLocaleDateString("en-CA"));
   const lunes = hoyN - (hoy.getDay()+6)%7;
   const semanas = Array.from({length:8},(_,i)=>lunes-7*(7-i));
@@ -1052,6 +1140,8 @@ async function renderClima(dias){
   // Update titles
   const label = sel ? sel.options[sel.selectedIndex]?.text : `Últimos ${d} días`;
   const titleSuffix = label ?? `Últimos ${d} días`;
+  const elTC = document.getElementById("title-clima");
+  if(elTC) elTC.textContent = `Temperatura y lluvia — ${titleSuffix.toLowerCase()}`;
   const elTT = document.getElementById("title-temp");
   const elTL = document.getElementById("title-lluvia");
   if(elTT) elTT.textContent = `Temperatura máx/mín — ${titleSuffix}`;
@@ -1063,10 +1153,9 @@ async function renderClima(dias){
   // Fetch periodo seleccionado + mes actual en paralelo
   const hoyD = new Date();
   const mesDesde = `${hoyD.getFullYear()}-${String(hoyD.getMonth()+1).padStart(2,"0")}-01`;
-  const [rows, rowsMes] = await Promise.all([
-    sb("registros_trabajo",{select:"created_at,actividad,campos",created_at:`gte.${isoDesde(d)}`,order:"created_at.desc",limit:"1000"}),
-    sb("registros_trabajo",{select:"created_at,actividad,campos",created_at:`gte.${mesDesde}`,limit:"1000"}),
-  ]);
+  const todos = await registros();
+  const rows = todos.filter(r=>diaDe(r)>=haceDias(d));
+  const rowsMes = todos.filter(r=>diaDe(r)?.startsWith(hoyISO().slice(0,7)));
 
   const tempData={}, lluviaData={};
   let ultimaLluvia=null;
@@ -1082,7 +1171,7 @@ async function renderClima(dias){
       if(c.temp_minima!=null) tempData[day].min.push(c.temp_minima);
     }
     if(c.mm_lluvia!=null){
-      lluviaData[day]=(lluviaData[day]??0)+c.mm_lluvia;
+      lluviaData[day]=Math.max(lluviaData[day]??0, Number(c.mm_lluvia));
     }
   });
 
@@ -1144,7 +1233,7 @@ let _maqService = [];
 
 async function loadMaquinaria(){
   const [rows, svcRows, herrRows] = await Promise.all([
-    sb("registros_trabajo",{select:"created_at,campos",order:"created_at.desc",limit:"1000"}),
+    registros(),
     sb("maquinaria_service",{select:"id,maquinaria,fecha_service,tipo_service,proximo_service,notas,clase",order:"fecha_service.desc",limit:"500"}).catch(()=>[]),
     sb("herramientas",{select:"nombre,estado,nota",order:"nombre.asc"}).catch(()=>[]),
   ]);
@@ -1156,7 +1245,7 @@ async function loadMaquinaria(){
     const c=r.campos??{};
     ["maquinaria","herramienta"].forEach(k=>{
       const v=c[k];
-      if(v && v!=="no_se_uso" && !lastUso[v]) lastUso[v]=r.created_at;
+      if(v && v!=="no_se_uso" && !lastUso[v]) lastUso[v]=diaDe(r);
     });
     if(c.litros_nafta!=null && c.maquinaria)
       totalNafta[c.maquinaria]=(totalNafta[c.maquinaria]??0)+Number(c.litros_nafta);
@@ -1174,11 +1263,11 @@ async function loadMaquinaria(){
 
   const maqCard=(name)=>{
     const last=lastUso[name];
-    const dias=last?Math.floor((Date.now()-new Date(last))/86400000):null;
+    const dias=last?diasEntre(last):null;
     const nafta=totalNafta[name];
     const svc=lastSvc[name];
     const next=svc?.proximo_service;
-    const nextDias=next?Math.floor((new Date(next)-Date.now())/86400000):null;
+    const nextDias=next?diasEntre(hoyISO(),next):null;
     const svcColor=nextDias==null?"var(--text3)":nextDias<0?"var(--red)":nextDias<30?"var(--yellow)":"var(--green)";
     return `<div class="equip-card maq-clickable" onclick="openMaqPanel('${name}')" style="cursor:pointer;border:1px solid var(--border)">
       <div class="equip-name">${name.replace(/_/g," ")}</div>
@@ -1194,7 +1283,7 @@ async function loadMaquinaria(){
   const equipCard=(h)=>{
     const name=h.nombre;
     const last=lastUso[name];
-    const dias=last?Math.floor((Date.now()-new Date(last))/86400000):null;
+    const dias=last?diasEntre(last):null;
     const rota = h.estado==="rota";
     const badge = h.estado
       ? `<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:${rota?'var(--red-dim)':'var(--green-dim)'};color:${rota?'var(--red)':'var(--green)'}">${rota?'ROTA':'ACTIVA'}</span>`
@@ -1230,14 +1319,14 @@ function openMaqPanel(maquinaria) {
   const rows = _maqService.filter(s=>s.maquinaria===maquinaria)
     .sort((a,b)=>(b.fecha_service??"").localeCompare(a.fecha_service??""));
   const next = rows.find(r=>r.clase!=="arreglo")?.proximo_service;
-  const nextDias = next ? Math.floor((new Date(next)-Date.now())/86400000) : null;
+  const nextDias = next ? diasEntre(hoyISO(),next) : null;
   const nombre = maquinaria.replace(/_/g," ");
 
   let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
     <h3 style="font-size:16px;font-weight:700;color:var(--text)">${nombre.charAt(0).toUpperCase()+nombre.slice(1)}: service y arreglos</h3>
     <button onclick="closeMaqPanel()" aria-label="Cerrar" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:24px;line-height:1;padding:0 4px">×</button>
   </div>`;
-  if(next) h += `<p style="font-size:14px;margin-bottom:14px">Próximo service: <strong>${fmtD(next)}</strong> (${nextDias<0?"vencido":"faltan "+nextDias+" días"})</p>`;
+  if(next) h += `<p style="font-size:14px;margin-bottom:14px">Próximo service: <strong>${fmtD(next)}</strong> (${nextDias<0?"vencido":nextDias===0?"vence hoy":"faltan "+nextDias+" días"})</p>`;
   h += rows.length
     ? `<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Qué se hizo</th><th>Próximo</th>${socio?"<th></th>":""}</tr></thead><tbody>${rows.map(r=>`<tr>
         <td style="white-space:nowrap">${fmtD(r.fecha_service)}</td>
@@ -1253,7 +1342,7 @@ function openMaqPanel(maquinaria) {
       <label>Fecha<input type="date" id="s-fecha" required value="${new Date().toLocaleDateString("en-CA")}"></label>
       <label class="ancho">Qué se hizo<input type="text" id="s-det" maxlength="200" required></label>
       <label id="s-prox-l">Próximo service<input type="date" id="s-prox"></label>
-      <label>Costo (opcional)<input type="number" id="s-monto" min="0" step="0.01"></label>
+      <label>Costo (opcional)<input type="text" inputmode="decimal" id="s-monto" oninput="verMonto(this)"><small></small></label>
       <label>Moneda<select id="s-mon"><option value="ARS">Pesos</option><option value="USD">Dólares</option></select></label>
       <label>Se reparte en (meses)<input type="number" id="s-meses" min="1" max="60" value="12"></label>
       <button type="submit">Guardar</button>
@@ -1277,10 +1366,12 @@ async function recargarMaquina(maquinaria){
 async function guardarService(e, maquinaria){
   e.preventDefault();
   const v=id=>document.getElementById(id).value, btn=e.target.querySelector("button[type=submit]");
+  const monto = v("s-monto").trim() ? num(v("s-monto")) : 0;
+  if(isNaN(monto)){ document.getElementById("s-msg").textContent="Revisá el costo: no se entiende el número."; return; }
   btn.disabled=true;
   try{
     const clase=v("s-clase");
-    await sbSocio("rpc/registrar_service",{method:"POST",body:JSON.stringify({p_maquinaria:maquinaria,p_clase:clase,p_fecha:v("s-fecha"),p_detalle:v("s-det").trim(),p_proximo:clase==="service"&&v("s-prox")?v("s-prox"):null,p_monto:Number(v("s-monto")||0),p_moneda:v("s-mon"),p_meses:Number(v("s-meses")||1)})});
+    await sbSocio("rpc/registrar_service",{method:"POST",body:JSON.stringify({p_maquinaria:maquinaria,p_clase:clase,p_fecha:v("s-fecha"),p_detalle:v("s-det").trim(),p_proximo:clase==="service"&&v("s-prox")?v("s-prox"):null,p_monto:monto,p_moneda:v("s-mon"),p_meses:Number(v("s-meses")||1)})});
     await recargarMaquina(maquinaria);
   }catch(err){ document.getElementById("s-msg").textContent="No se guardó. Revisá la conexión y volvé a probar."; btn.disabled=false; }
 }
@@ -1480,9 +1571,9 @@ async function loadMonte() {
         const trab  = evt?.trabajador??"";
         const kg    = _mKg.get(id);
         tooltip.innerHTML = `<b>${id}</b> · <span style="color:${M_VAR_FILL[vr]??'#6f6d62'}">${vr}</span>`
-          + `<br>Últ. actividad: <b>${act}</b>`
-          + (fecha ? `<br>Fecha: ${fecha}` : "")
-          + (trab  ? `<br>Trabajador: ${trab}` : "")
+          + `<br>Últ. actividad: <b>${esc(act)}</b>`
+          + (fecha ? `<br>Fecha: ${esc(fecha)}` : "")
+          + (trab  ? `<br>Trabajador: ${esc(trab)}` : "")
           + (kg    ? `<br>Kg cosechados: ${kg.toFixed(1)} kg` : "");
       }
       tooltip.style.display="block";
@@ -1738,10 +1829,10 @@ async function openTreePanel(arbolId, variedad) {
 
   const tbody = hist.map(e => {
     const dot = M_ACT_STROKE[e.actividad] ?? "#6f6d62";
-    const act = (e.actividad??"—").replace(/_/g," ");
+    const act = esc((e.actividad??"—").replace(/_/g," "));
     const prod = e.producto ? esc(e.producto)+(e.cantidad?` ${e.cantidad}${e.unidad??""}` : "") : "—";
     return `<tr>
-      <td style="font-size:11px;padding:5px 8px;white-space:nowrap">${e.fecha??"—"}</td>
+      <td style="font-size:11px;padding:5px 8px;white-space:nowrap">${esc(e.fecha??"—")}</td>
       <td style="font-size:11px;padding:5px 8px">
         <span style="display:inline-flex;align-items:center;gap:4px">
           <span style="width:6px;height:6px;background:${dot};border-radius:50%;flex-shrink:0"></span>${act}
@@ -1755,6 +1846,7 @@ async function openTreePanel(arbolId, variedad) {
   }).join("");
 
   body.innerHTML = kgBadge + `<div class="tbl-wrap"><table>${thead}<tbody>${tbody}</tbody></table></div>`;
+  if(window.innerWidth<=900) panel.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 function closeTreePanel() {
@@ -1764,27 +1856,28 @@ function closeTreePanel() {
 // ============================================================
 // ALERTAS
 // ============================================================
+const tipoMsg = t => ({text:"Texto",audio:"Audio",image:"Foto",document:"Documento",remitente_desconocido:"Número no registrado"})[t] ?? (t??"—").replace(/_/g," ");
 async function loadAlertas(){
-  const [log, nc, failedJobs] = await Promise.all([
-    sb("message_log",{select:"whatsapp_message_id,tipo_mensaje,timestamp,created_at",order:"created_at.desc"}).catch(()=>[]),
-    sb("registros_trabajo",{select:"created_at,actividad,campos",clasificado:"eq.false",order:"created_at.desc"}).catch(()=>[]),
-    sb("webhook_jobs",{select:"id,status,retry_count,last_error,created_at",status:"eq.failed",order:"created_at.desc"}).catch(()=>[]),
+  const [log, todos, failedJobs] = await Promise.all([
+    sb("message_log",{select:"tipo_mensaje,timestamp,created_at",order:"created_at.desc",limit:"50"}),
+    registros(),
+    sb("webhook_jobs",{select:"id,status,retry_count,last_error,created_at",status:"eq.failed",order:"created_at.desc"}),
   ]);
+  const nc = todos.filter(r=>r.clasificado===false);
+  const dudosos = todos.filter(r=>r.clasificado!==false && r.confianza!=null && Number(r.confianza)<0.8);
 
   document.getElementById("msg-log").innerHTML = log.length
     ? log.map(r=>`<div class="alert-item">
-        <div class="alert-tipo">${esc(r.tipo_mensaje??"—")}</div>
-        <div class="alert-id">${esc(r.whatsapp_message_id??"—")}</div>
+        <div class="alert-tipo">${esc(tipoMsg(r.tipo_mensaje))}</div>
         <div class="alert-time">${fmtDT(r.timestamp??r.created_at)}</div>
       </div>`).join("")
-    : emptyState("Sin mensajes en el log");
+    : emptyState("Sin mensajes todavía");
 
-  document.getElementById("tbl-nc").innerHTML = nc.length
-    ? tablaRegistros(nc)
-    : emptyState("Sin registros sin clasificar");
+  document.getElementById("tbl-nc").innerHTML = nc.length ? tablaRegistros(nc) : emptyState("Sin mensajes sin entender");
+  document.getElementById("tbl-dudosos").innerHTML = dudosos.length ? tablaRegistros(dudosos.slice(0,100)) : emptyState("No hay registros dudosos");
 
   // Tabla de jobs fallidos
-  const headFailed = `<thead><tr><th>ID Job</th><th>Reintentos</th><th>Último error</th><th>Creado</th></tr></thead>`;
+  const headFailed = `<thead><tr><th>Mensaje</th><th>Reintentos</th><th>Qué falló</th><th>Cuándo</th></tr></thead>`;
   const bodyFailed = failedJobs.map(j=>`<tr>
     <td style="font-family:monospace;font-size:11px">${esc(j.id?.slice(0,8)+"...")}</td>
     <td>${j.retry_count ?? 0}</td>
@@ -1793,14 +1886,14 @@ async function loadAlertas(){
   </tr>`).join("");
   document.getElementById("tbl-failed-jobs").innerHTML = failedJobs.length
     ? `<table>${headFailed}<tbody>${bodyFailed}</tbody></table>`
-    : emptyState("Sin jobs fallidos");
+    : emptyState("Ningún mensaje falló");
 }
 
 // ============================================================
 // COSTOS (solo socios)
 // ============================================================
 const plata = (n,m) => new Intl.NumberFormat("es-AR",{style:"currency",currency:m,maximumFractionDigits:0}).format(n);
-let _costos=[];
+let _costos=[], _conExtras=false;
 const mesNum = iso => Number(iso.slice(0,4))*12 + Number(iso.slice(5,7)) - 1;
 const mesNombre = n => new Date(Math.floor(n/12), n%12, 15).toLocaleDateString("es-AR",{month:"long",year:"numeric"});
 const mesHoy = () => mesNum(new Date().toLocaleDateString("en-CA"));
@@ -1817,18 +1910,32 @@ function ajustarForm(){
 async function loadCostos(){
   const f=document.getElementById("c-fecha"); if(!f.value) f.value=new Date().toLocaleDateString("en-CA");
   ajustarForm();
-  try{ _costos = await sbSocio("costos?select=id,fecha,categoria,descripcion,monto,moneda,tipo,meses,desde,residual&order=fecha.desc&limit=5000"); }
-  catch(e){ document.getElementById("c-lista").innerHTML=emptyState("No se pudieron leer los costos. Volvé a ingresar como socio."); return; }
+  // Mientras la base no tenga las columnas nuevas (tc, lote, anulado_at) se usa la forma anterior
+  const base="costos?select=id,fecha,categoria,descripcion,monto,moneda,tipo,meses,desde,residual";
+  const leer = q => paginar(off=>sbSocio(`${q}&order=fecha.desc,id&limit=1000&offset=${off}`));
+  try{
+    try{ _costos = await leer(base+",tc,lote&anulado_at=is.null"); _conExtras=true; }
+    catch(e){ if(!/ 400$/.test(e.message)) throw e; _costos = await leer(base); _conExtras=false; }
+  }catch(e){ document.getElementById("c-lista").innerHTML=emptyState("No se pudieron leer los costos. Volvé a ingresar como socio."); return; }
+  document.querySelectorAll(".c-extra").forEach(x=>x.style.display=_conExtras?"":"none");
   pintarCostos();
 }
 function sumar(filas){ const t={ARS:0,USD:0}; filas.forEach(c=>t[c.moneda]+=Number(c.monto)); return t; }
+// Total en dólares: solo suma lo que tiene cotización, y avisa cuánto queda afuera
+function enDolares(filas){
+  let t=0, faltan=0;
+  filas.forEach(c=>{ if(c.moneda==="USD") t+=Number(c.monto); else if(Number(c.tc)>0) t+=Number(c.monto)/c.tc; else faltan++; });
+  if(!filas.length) return "—";
+  if(faltan===filas.length) return "Falta el dólar";
+  return plata(t,"USD")+(faltan?` <span class="falta">(sin ${faltan} sin cotización)</span>`:"");
+}
 const totalTxt = t => [t.ARS?plata(t.ARS,"ARS"):null, t.USD?plata(t.USD,"USD"):null].filter(Boolean).join(" + ") || "—";
 // Cuota mensual de un gasto; el campo no se amortiza
 const cuota = c => c.tipo==="campo" ? 0 : (Number(c.monto)-Number(c.residual||0))/c.meses;
 // Lo que se imputa al mes n, como filas sumables
 function costoDelMes(n){
   return _costos.filter(c=>c.tipo!=="campo" && c.desde && n>=mesNum(c.desde) && n<mesNum(c.desde)+c.meses)
-    .map(c=>({moneda:c.moneda, monto:cuota(c), tipo:c.tipo, categoria:c.categoria}));
+    .map(c=>({moneda:c.moneda, monto:cuota(c), tipo:c.tipo, categoria:c.categoria, tc:c.tc, lote:c.lote}));
 }
 function costoDelAnio(a){ const f=[]; for(let n=a*12; n<=Math.min(a*12+11, mesHoy()); n++) f.push(...costoDelMes(n)); return f; }
 const tabla = (cab, filas) => `<table><thead><tr>${cab.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${filas.map(f=>`<tr>${f.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
@@ -1839,8 +1946,14 @@ function pintarCostos(){
     ["Costo de este mes", totalTxt(sumar(costoDelMes(mh)))],
     ["Costo de este año", totalTxt(sumar(costoDelAnio(anio)))],
     ["Plata gastada este mes", pagado(hoy.slice(0,7))],
-    ["Plata gastada este año", pagado(hoy.slice(0,4))]
+    ["Plata gastada este año", pagado(hoy.slice(0,4))],
+    ...(_conExtras?[["Costo de este año en dólares", enDolares(costoDelAnio(anio))]]:[])
   ].map(([n,v])=>`<div><h3>${n}</h3><strong>${v}</strong></div>`).join("");
+
+  const primero=_costos.map(c=>c.fecha).sort()[0];
+  document.getElementById("c-desde-cuando").textContent = primero ? `Hay gastos cargados desde el ${fmtD(primero)}. Lo anterior no está, así que esos años parecen más baratos de lo que fueron.` : "";
+  const porLote=costoDelAnio(anio);
+  document.getElementById("c-por-lote").innerHTML = porLote.length ? tabla(["Lote","Costo en "+anio,"En dólares"], ["Lote viejo","Lote nuevo",null].map(l=>{ const f=porLote.filter(x=>(x.lote||null)===l); return [l??"Todo el campo", totalTxt(sumar(f)), enDolares(f)]; })) : vacio;
 
   const meses=[];
   for(let n=mh; n>mh-12; n--){
@@ -1867,28 +1980,52 @@ function pintarCostos(){
 
   const nombres={mensual:"Mensual",anual:"Anual",inversion:"Inversión",campo:"Campo"};
   document.getElementById("c-lista").innerHTML=_costos.length
-    ? tabla(["Fecha","Tipo","Categoría","Detalle","Monto",""], _costos.map(c=>[fmtD(c.fecha), nombres[c.tipo], esc(c.categoria), esc(c.descripcion??"—"), plata(c.monto,c.moneda), `<button type="button" class="c-borrar" onclick="borrarCosto('${c.id}')">Borrar</button>`]))
+    ? tabla(["Fecha","Tipo","Categoría","Detalle","Monto",""], _costos.map(c=>[fmtD(c.fecha), nombres[c.tipo], esc(c.categoria), esc(c.descripcion??"—"), plata(c.monto,c.moneda), (_conExtras?`<button type="button" class="c-borrar" onclick="editarCosto('${c.id}')">Corregir</button> `:"")+`<button type="button" class="c-borrar" onclick="borrarCosto('${c.id}')">${_conExtras?"Anular":"Borrar"}</button>`]))
     : vacio;
 }
 async function guardarCosto(e){
   e.preventDefault();
   const v=id=>document.getElementById(id).value, msg=document.getElementById("c-msg"), btn=e.target.querySelector("button[type=submit]");
-  const tipo=v("c-tipo"), monto=Number(v("c-monto")), pend=tipo==="inversion"&&document.getElementById("c-pend").checked;
+  const tipo=v("c-tipo"), monto=num(v("c-monto")), tc=v("c-tc").trim()?num(v("c-tc")):null, pend=tipo==="inversion"&&document.getElementById("c-pend").checked;
   const meses = tipo==="anual" ? Number(v("c-meses")) : tipo==="inversion" ? Number(v("c-vida"))*12 : 1;
-  const residual = tipo==="inversion" ? Number(v("c-resid")) : 0;
+  const residual = tipo==="inversion" ? num(v("c-resid")||"0") : 0;
+  if(!(monto>0) || isNaN(residual) || (tc!==null && !(tc>0))){ msg.textContent="Revisá los números: monto, valor residual o dólar."; return; }
   const mes = (v("c-desde")||v("c-fecha").slice(0,7)).trim();
   if(!(meses>=1)){ msg.textContent="Falta la cantidad de meses o los años de vida útil."; return; }
   if(residual>=monto){ msg.textContent="El valor residual tiene que ser menor que el monto."; return; }
   if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)){ msg.textContent="Escribí el mes como año-mes, por ejemplo 2026-12."; return; }
   btn.disabled=true;
   try{
-    await sbSocio("costos",{method:"POST",body:JSON.stringify({fecha:v("c-fecha"),categoria:v("c-cat"),descripcion:v("c-desc").trim()||null,monto,moneda:v("c-mon"),tipo,meses,residual,desde: pend||tipo==="campo" ? null : mes+"-01"})});
-    ["c-desc","c-monto"].forEach(id=>document.getElementById(id).value="");
-    delete document.getElementById("c-desde").dataset.manual;
-    msg.textContent="Gasto guardado.";
+    await sbSocio(_editando?`costos?id=eq.${_editando}`:"costos",{method:_editando?"PATCH":"POST",body:JSON.stringify({...(_conExtras?{tc,lote:v("c-lote")||null}:{}),fecha:v("c-fecha"),categoria:v("c-cat"),descripcion:v("c-desc").trim()||null,monto,moneda:v("c-mon"),tipo,meses,residual,desde: pend||tipo==="campo" ? null : mes+"-01"})});
+    const era=_editando; dejarDeEditar();
+    msg.textContent = era ? "Gasto corregido." : "Gasto guardado.";
     await loadCostos();
   }catch(err){ msg.textContent="No se guardó. Revisá la conexión y volvé a probar."; }
   btn.disabled=false;
+}
+let _editando=null;
+function dejarDeEditar(){
+  _editando=null;
+  ["c-desc","c-monto","c-tc"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("c-resid").value="0"; document.getElementById("c-pend").checked=false;
+  document.querySelectorAll("#costo-form small").forEach(x=>x.textContent="");
+  delete document.getElementById("c-desde").dataset.manual;
+  document.getElementById("c-guardar").textContent="Guardar gasto";
+  document.getElementById("c-cancelar").hidden=true;
+}
+function editarCosto(id){
+  const c=_costos.find(x=>x.id===id); if(!c) return;
+  const set=(i,v)=>document.getElementById(i).value=v??"";
+  _editando=id;
+  set("c-tipo",c.tipo); set("c-fecha",c.fecha); set("c-cat",c.categoria); set("c-desc",c.descripcion);
+  set("c-monto",String(c.monto).replace(".",",")); set("c-mon",c.moneda); set("c-tc",c.tc==null?"":String(c.tc).replace(".",",")); set("c-lote",c.lote);
+  set("c-desde",c.desde?.slice(0,7)); document.getElementById("c-desde").dataset.manual=1;
+  set("c-meses",c.tipo==="anual"?c.meses:12); set("c-vida",c.tipo==="inversion"?c.meses/12:10); set("c-resid",String(c.residual??0).replace(".",","));
+  document.getElementById("c-pend").checked = c.tipo==="inversion" && !c.desde;
+  ajustarForm();
+  document.getElementById("c-guardar").textContent="Guardar corrección";
+  document.getElementById("c-cancelar").hidden=false;
+  document.getElementById("costo-form").scrollIntoView({behavior:"smooth"});
 }
 async function empezarAmortizar(id){
   const c=_costos.find(x=>x.id===id);
@@ -1898,9 +2035,9 @@ async function empezarAmortizar(id){
 }
 async function borrarCosto(id){
   const c=_costos.find(x=>x.id===id);
-  if(!c || !confirm(`¿Borrar el gasto de ${plata(c.monto,c.moneda)} del ${fmtD(c.fecha)}?`)) return;
-  try{ await sbSocio(`costos?id=eq.${id}`,{method:"DELETE"}); await loadCostos(); }
-  catch(e){ alert("No se pudo borrar. Probá de nuevo."); }
+  if(!c || !confirm(`¿${_conExtras?"Anular":"Borrar"} el gasto de ${plata(c.monto,c.moneda)} del ${fmtD(c.fecha)}?${_conExtras?" Deja de sumar, pero queda guardado en la base.":""}`)) return;
+  try{ await sbSocio(`costos?id=eq.${id}`,_conExtras?{method:"PATCH",body:JSON.stringify({anulado_at:new Date().toISOString()})}:{method:"DELETE"}); if(_editando===id) dejarDeEditar(); await loadCostos(); }
+  catch(e){ alert("No se pudo anular. Probá de nuevo."); }
 }
 
 // ============================================================
@@ -1931,7 +2068,7 @@ function tablaRegistros(rows){
 // ============================================================
 async function loadProductos(){
   const [productos, movimientos, alertas] = await Promise.all([
-    sb("productos",{select:"id,nombre,categoria,stock_actual,stock_minimo,unidad",order:"categoria.asc,nombre.asc"}).catch(()=>[]),
+    sb("productos",{select:"id,nombre,categoria,stock_actual,stock_minimo,unidad",order:"categoria.asc,nombre.asc"}),
     sb("stock_movimientos",{select:"id,tipo,cantidad,motivo,created_at,producto_id",order:"created_at.desc",limit:"1000"}).catch(()=>[]),
     sb("stock_alertas",{select:"producto_nombre,stock_actual,stock_minimo,created_at",resuelta:"eq.false",order:"created_at.desc"}).catch(()=>[]),
   ]);
@@ -1981,7 +2118,7 @@ async function loadProductos(){
   }).join("");
   document.getElementById("prod-tabla").innerHTML = productos.length
     ? `<table>${thead}<tbody>${tbody}</tbody></table>`
-    : emptyState("Sin productos. Ejecutá la migración 003_productos.sql en Supabase.");
+    : emptyState("Sin productos cargados");
 
   // Mapa id→nombre para movimientos
   const nomProd = Object.fromEntries(productos.map(p=>[p.id, p.nombre]));
@@ -2090,10 +2227,10 @@ function tempAndRainChart(dias, maxArr, minArr, byDay){
     const y=(PAD+i*(gH/4)).toFixed(1);
     s+=`<line x1="${PAD}" y1="${y}" x2="${(W-PAD).toFixed(1)}" y2="${y}" stroke="var(--border)" stroke-width="0.5" opacity="0.5"/>`;
     const tempVal=(tempMax-(tempMax-tempMin)*(i/4)).toFixed(0);
-    s+=`<text x="5" y="${(+y+5).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--text2)">${tempVal}°</text>`;
+    s+=`<text x="${PAD-6}" y="${(+y+5).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--text2)">${tempVal}°</text>`;
     // Escala lluvia (derecha)
-    const rainVal=((rainMax)*(i/4)).toFixed(0);
-    s+=`<text x="${(W-10).toFixed(1)}" y="${(+y+5).toFixed(1)}" text-anchor="start" font-size="9" fill="var(--text2)">${rainVal}mm</text>`;
+    const rainVal=((rainMax/0.7)*(1-i/4)).toFixed(0);
+    s+=`<text x="${W-PAD+6}" y="${(+y+5).toFixed(1)}" text-anchor="start" font-size="9" fill="var(--text2)">${rainVal}mm</text>`;
   }
 
   // Barras lluvia (fondo)
@@ -2101,19 +2238,18 @@ function tempAndRainChart(dias, maxArr, minArr, byDay){
     const x=PAD+(i/(dias.length-1||1))*gW;
     const rain=byDay[day]||0;
     const y=H-PAD-(rain/rainMax)*gH*0.7;
-    const bw=Math.max(2,gW/(dias.length*3));
+    const bw=Math.min(24,Math.max(2,gW/(dias.length*3)));
     s+=`<rect x="${(x-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(H-PAD-y).toFixed(1)}" fill="rgba(88,166,255,.25)" rx="1"/>`;
   });
 
-  // Línea máx (rojo)
-  let pathMax=`M${(PAD+(0/(dias.length-1||1))*gW).toFixed(1)} ${(H-PAD-((maxArr[0]??tempMin-tempMin)/(tempMax-tempMin))*gH).toFixed(1)}`;
-  maxArr.forEach((v,i)=>{ const x=PAD+(i/(dias.length-1||1))*gW; const y=H-PAD-((v??tempMin-tempMin)/(tempMax-tempMin))*gH; pathMax+=`L${x.toFixed(1)} ${y.toFixed(1)}`; });
-  s+=`<path d="${pathMax}" stroke="var(--red)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-
-  // Línea mín (azul)
-  let pathMin=`M${(PAD+(0/(dias.length-1||1))*gW).toFixed(1)} ${(H-PAD-((minArr[0]??tempMin-tempMin)/(tempMax-tempMin))*gH).toFixed(1)}`;
-  minArr.forEach((v,i)=>{ const x=PAD+(i/(dias.length-1||1))*gW; const y=H-PAD-((v??tempMin-tempMin)/(tempMax-tempMin))*gH; pathMin+=`L${x.toFixed(1)} ${y.toFixed(1)}`; });
-  s+=`<path d="${pathMin}" stroke="var(--blue)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  // Líneas máx y mín, sobre la misma escala que los rótulos; los días sin dato se saltan
+  const linea=(arr,color)=>{
+    const pts=arr.map((v,i)=>v==null?null:[PAD+(i/(dias.length-1||1))*gW, H-PAD-((v-tempMin)/(tempMax-tempMin))*gH]).filter(Boolean);
+    if(!pts.length) return "";
+    return `<path d="${pts.map(([x,y],i)=>(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)).join("")}" stroke="${color}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+      + pts.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="${color}"/>`).join("");
+  };
+  s+=linea(maxArr,"var(--red)")+linea(minArr,"var(--blue)");
 
   // Marco
   s+=`<line x1="${PAD}" y1="${PAD}" x2="${PAD}" y2="${(H-PAD).toFixed(1)}" stroke="var(--border)" stroke-width="1.5"/>`;
@@ -2178,7 +2314,7 @@ function climograma(rows) {
     if (!byDay[day]) byDay[day] = { maxT:[], minT:[], lluvia:0 };
     if (c.temp_maxima != null) byDay[day].maxT.push(+c.temp_maxima);
     if (c.temp_minima != null) byDay[day].minT.push(+c.temp_minima);
-    if (c.mm_lluvia   != null) byDay[day].lluvia += +c.mm_lluvia;
+    if (c.mm_lluvia   != null) byDay[day].lluvia = Math.max(byDay[day].lluvia, +c.mm_lluvia);
   });
 
   // Generar los 60 días
