@@ -690,11 +690,12 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
 // AUTH
 // ============================================================
 const LOGIN_KEY  = "las40_auth";
-const LOGIN_PWD  = "montepecan";
 const ADMIN_MAIL = "admin@las40.app"; // cuenta interna; la contraseña la verifica Supabase
+const DIA_MAIL   = "diaadia@las40.app"; // ingreso de todos los días: solo lee
+const DIA_KEY    = "las40_dia";
 
 function checkAuth(){
-  if(sessionStorage.getItem(LOGIN_KEY) === "1"){
+  if(sessionStorage.getItem(LOGIN_KEY) === "1" && (sessionStorage.getItem("las40_socio") || sessionStorage.getItem(DIA_KEY))){
     document.getElementById("login-screen").classList.add("hidden");
   }
   // Si no hay sesión, la pantalla de login ya es visible por defecto
@@ -704,14 +705,18 @@ async function intentarLogin(){
   const input=document.getElementById("login-pass"), err=document.getElementById("login-error"), val=input.value;
   if(!val) return;
   err.textContent="Entrando…";
-  // primero se prueba como administrador; si no, como empleado
-  let admin=false, sinRed=false;
+  // primero se prueba como administrador; si no, el ingreso de día a día
+  let admin=false, entro=false, sinRed=false;
+  const fallo = e => { if(!/ 40[013]$/.test(e.message)) sinRed=true; };
   try{
     await authToken("password",{email:ADMIN_MAIL, password:val});
     admin=(await sbSocio("socios?select=nombre")).length>0;
-  }catch(e){ sinRed = !/ 40[013]$/.test(e.message); }
-  if(!admin) sessionStorage.removeItem(SOCIO_KEY);
-  if(!admin && val!==LOGIN_PWD){
+  }catch(e){ fallo(e); }
+  if(!admin){
+    sessionStorage.removeItem(SOCIO_KEY);
+    try{ await authToken("password",{email:DIA_MAIL, password:val}, DIA_KEY); entro=true; }catch(e){ fallo(e); }
+  }else sessionStorage.removeItem(DIA_KEY);
+  if(!admin && !entro){
     err.textContent = sinRed ? "No se pudo conectar. Probá de nuevo." : "Contraseña incorrecta";
     if(!sinRed) input.value="";
     input.focus(); return;
@@ -720,6 +725,8 @@ async function intentarLogin(){
   sessionStorage.setItem(LOGIN_KEY,"1");
   document.getElementById("login-screen").classList.add("hidden");
   mostrarSocio();
+  Object.keys(loaded).forEach(k=>delete loaded[k]);
+  loadTab(currentTab);
 }
 
 // Socios: cada uno entra con su cuenta de Supabase; la base solo les muestra los costos a ellos
@@ -733,11 +740,11 @@ function mostrarSocio(){
   if(document.getElementById("tab-maquinaria").classList.contains("active")) loadMaquinaria();
   if(!es && document.getElementById("tab-costos").classList.contains("active")) goTab("resumen",document.querySelector(".nav-item"));
 }
-async function authToken(tipo, datos){
+async function authToken(tipo, datos, clave=SOCIO_KEY){
   const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${tipo}`,{method:"POST",headers:{"apikey":SUPABASE_ANON_KEY,"Content-Type":"application/json"},body:JSON.stringify(datos)});
   if(!res.ok) throw new Error("auth "+res.status);
   const j = await res.json();
-  sessionStorage.setItem(SOCIO_KEY, JSON.stringify({token:j.access_token, refresh:j.refresh_token}));
+  sessionStorage.setItem(clave, JSON.stringify({token:j.access_token, refresh:j.refresh_token}));
 }
 async function sbSocio(ruta, opciones={}, reintento=true){
   const ses = socioSesion(); if(!ses) throw new Error("sin sesión");
@@ -751,14 +758,8 @@ async function sbSocio(ruta, opciones={}, reintento=true){
   return res.json().catch(()=>null);
 }
 function cerrarSesion(){
-  sessionStorage.removeItem(SOCIO_KEY);
-  ["c-tot","c-mes","c-rubro","c-por-lote","c-desde-cuando","c-anio","c-inv","c-lista"].forEach(id=>document.getElementById(id).innerHTML="");
-  delete loaded.costos; _costos=[];
-  mostrarSocio();
-  sessionStorage.removeItem(LOGIN_KEY);
-  document.getElementById("login-screen").classList.remove("hidden");
-  document.getElementById("login-pass").value = "";
-  document.getElementById("login-error").textContent = "";
+  [SOCIO_KEY, DIA_KEY, LOGIN_KEY].forEach(k=>sessionStorage.removeItem(k));
+  location.reload(); // no deja nada en pantalla
 }
 
 // Verificar al cargar
@@ -782,12 +783,20 @@ const loaded = {};
 // Fetch helper — PostgREST
 // VERIFICAR: ${SUPABASE_URL}/rest/v1/<tabla>
 // ============================================================
-async function sb(table, params = {}) {
+async function sb(table, params = {}, reintento = true) {
   const url = new URL(`${SUPABASE_URL}/rest/v1/${table}`);
   Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
+  const clave = socioSesion() ? SOCIO_KEY : DIA_KEY;
+  let ses = null; try{ ses = JSON.parse(sessionStorage.getItem(clave)); }catch(e){}
+  if (!ses) throw new Error("sin sesión");
   const res = await fetch(url.toString(), {
-    headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":`Bearer ${SUPABASE_ANON_KEY}`,"Accept":"application/json"}
+    headers:{"apikey":SUPABASE_ANON_KEY,"Authorization":`Bearer ${ses.token}`,"Accept":"application/json"}
   });
+  if (res.status===401 && reintento) {
+    try{ await authToken("refresh_token",{refresh_token:ses.refresh}, clave); }
+    catch(e){ if(/ 40[013]$/.test(e.message)) cerrarSesion(); throw e; }
+    return sb(table, params, false);
+  }
   if (!res.ok) throw new Error(`${table} ${res.status}`);
   return res.json();
 }
@@ -2483,7 +2492,7 @@ function emptyState(msg){
 })();
 document.getElementById("hoy").textContent = new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 loaded["resumen"]=true;
-loadTab("resumen");
+if(sessionStorage.getItem(LOGIN_KEY)==="1") loadTab("resumen");
 </script>
 </body>
 </html>
