@@ -351,6 +351,16 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
 #c-cancelar{background:#fff!important;color:#124733!important;border:1px solid #cfd8d1!important}
 #c-cancelar[hidden]{display:none}
 @media(max-width:600px){.hero{min-height:0!important;height:auto!important;padding-top:72px!important;padding-bottom:20px!important}.hero h1{font-size:28px!important}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:460px;margin:0 auto}
+.cal-dia{font-size:12px;text-align:center;color:var(--text3)}
+.cal-celda{display:flex;align-items:center;justify-content:center;height:38px;border-radius:8px;font-size:13px;font-weight:600}
+.cal .trab,.cal-ref .trab::before{background:#1f7a47;color:#fff}
+.cal .lluv,.cal-ref .lluv::before{background:#1f6fae;color:#fff}
+.cal .ambos,.cal-ref .ambos::before{background:linear-gradient(135deg,#1f7a47 50%,#1f6fae 50%);color:#fff}
+.cal .nada,.cal-ref .nada::before{background:#e6e1d3;color:#4d4b43}
+.cal .futuro{color:var(--text3)}
+.cal-ref{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--text2);justify-content:center}
+.cal-ref span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -500,7 +510,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
 
   <!-- TAB: CLIMA -->
   <div id="tab-clima" class="tab-panel">
-    <div class="page-header"><h1>Clima</h1><p>Temperatura y lluvia registradas por operarios</p></div>
+    <div class="page-header"><h1>Clima</h1><p>Temperatura de la zona y lluvia anotada en el campo</p></div>
     <div class="climate-kpi">
       <div class="kpi b"><div class="kpi-label">Temp. promedio período</div><div class="kpi-val" id="k-temp">—</div><div class="kpi-sub" id="k-temp-sub">promedio máximas</div></div>
       <div class="kpi g"><div class="kpi-label">Días sin lluvia</div><div class="kpi-val" id="k-seco">—</div><div class="kpi-sub">desde la última lluvia anotada</div></div>
@@ -529,6 +539,7 @@ select,input[type=password]{font-family:'Raleway',sans-serif;border-radius:10px}
     <div class="card">
       <div class="card-title" id="title-clima">Temperatura y lluvia — últimos 30 días</div>
       <div id="chart-temp-lluvia"><div class="sk" style="height:160px"></div></div>
+      <p class="pie" id="clima-fuente"></p>
     </div>
   </div>
 
@@ -1174,6 +1185,13 @@ async function renderClima(dias){
       lluviaData[day]=Math.max(lluviaData[day]??0, Number(c.mm_lluvia));
     }
   });
+
+  const auto = await climaAuto(haceDias(d), hoyISO());
+  const hayAuto = Object.keys(auto).length>0;
+  Object.assign(tempData, auto);
+  document.getElementById("clima-fuente").innerHTML = hayAuto
+    ? 'Temperatura: estimación automática para Capitán Sarmiento (<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>). Lluvia: la que se anota en el campo.'
+    : "No se pudo traer la temperatura automática: se muestra la anotada en el campo.";
 
   // KPI temperatura
   const maximas=Object.values(tempData).flatMap(v=>v.max);
@@ -2217,7 +2235,7 @@ function tempAndRainChart(dias, maxArr, minArr, byDay){
 
   const tempMin=Math.min(...vals,-10), tempMax=Math.max(...vals,30);
   const rainMax=Math.max(...rainVals,1);
-  const PAD=50, W=1000, H=280;
+  const W=Math.max(320,Math.min(1000,document.getElementById("chart-temp-lluvia").clientWidth||1000)), PAD=W<600?34:50, H=280;
   const gW=W-2*PAD, gH=H-2*PAD;
 
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
@@ -2256,10 +2274,10 @@ function tempAndRainChart(dias, maxArr, minArr, byDay){
   s+=`<line x1="${PAD}" y1="${(H-PAD).toFixed(1)}" x2="${(W-PAD).toFixed(1)}" y2="${(H-PAD).toFixed(1)}" stroke="var(--border)" stroke-width="1.5"/>`;
 
   // Eje X (fechas cada 5 días)
-  const step=Math.ceil(dias.length/6);
+  const step=Math.ceil(dias.length/(W<600?4:6));
   for(let i=0;i<dias.length;i+=step){
     const x=PAD+(i/(dias.length-1||1))*gW;
-    s+=`<text x="${x.toFixed(1)}" y="${(H-PAD+18).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--text3)">${dias[i]}</text>`;
+    s+=`<text x="${x.toFixed(1)}" y="${(H-PAD+18).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--text3)">${dias[i].slice(8)}/${dias[i].slice(5,7)}</text>`;
   }
 
   // Leyenda
@@ -2414,72 +2432,30 @@ function climograma(rows) {
 // CHART: barras apiladas por semana (días laborales vs lluvia)
 // ============================================================
 function stackedWeekChart(workedSet, rainySet, year, month) {
-  // Generar días del mes
-  const daysInMonth = new Date(year, month, 0).getDate();
-  const days = [];
-  for (let d = 1; d <= daysInMonth; d++) {
+  // Calendario del mes, de lunes a domingo
+  const dias = new Date(year, month, 0).getDate();
+  const vacios = (new Date(Date.UTC(year, month-1, 1)).getUTCDay()+6)%7;
+  const hoy = hoyISO();
+  let s = ["lun","mar","mié","jue","vie","sáb","dom"].map(n=>`<span class="cal-dia">${n}</span>`).join("") + "<span></span>".repeat(vacios);
+  for(let d=1; d<=dias; d++){
     const iso = `${year}-${String(month).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-    days.push(iso);
+    const t = workedSet.has(iso), l = rainySet.has(iso);
+    const clase = iso>hoy ? "futuro" : t&&l ? "ambos" : t ? "trab" : l ? "lluv" : "nada";
+    const texto = iso>hoy ? "" : t&&l ? "trabajo y lluvia" : t ? "trabajo" : l ? "lluvia" : "sin registro";
+    s += `<span class="cal-celda ${clase}" title="${d}: ${texto}" aria-label="${d} ${texto}">${d}</span>`;
   }
+  return `<div class="cal">${s}</div><div class="cal-ref"><span class="trab">Trabajo</span><span class="lluv">Lluvia</span><span class="ambos">Los dos</span><span class="nada">Sin registro</span></div>`;
+}
 
-  // Agrupar por semana (lunes-domingo)
-  const weeks = [];
-  let week = [];
-  days.forEach((d,i) => {
-    week.push(d);
-    const dow = new Date(d).getDay(); // 0=dom
-    if (dow === 0 || i === days.length-1) { weeks.push(week); week = []; }
-  });
-  if (week.length) weeks.push(week);
-
-  const BW=40, GAP=8, PAD=16, LH=16;
-  const maxH = 7;
-  const H = 80;
-  const W = PAD*2 + weeks.length*(BW+GAP);
-
-  let s = "";
-  weeks.forEach((wk, wi) => {
-    const x = PAD + wi*(BW+GAP);
-    let y = PAD;
-    const worked  = wk.filter(d => workedSet.has(d)).length;
-    const rainy   = wk.filter(d => !workedSet.has(d) && rainySet.has(d)).length;
-    const nodata  = wk.length - worked - rainy;
-    const scale   = (H-PAD*2-LH) / maxH;
-
-    // Sin dato (gris) — de abajo
-    const yBase = PAD + (H-PAD*2-LH);
-    let yOff = yBase;
-    if (nodata>0) {
-      const bh = nodata*scale;
-      yOff -= bh;
-      s += `<rect x="${x}" y="${yOff.toFixed(1)}" width="${BW}" height="${bh.toFixed(1)}" fill="#e6e1d3" rx="2"/>`;
-    }
-    if (rainy>0) {
-      const bh = rainy*scale;
-      yOff -= bh;
-      s += `<rect x="${x}" y="${yOff.toFixed(1)}" width="${BW}" height="${bh.toFixed(1)}" fill="#1f7fc4" rx="2"/>`;
-    }
-    if (worked>0) {
-      const bh = worked*scale;
-      yOff -= bh;
-      s += `<rect x="${x}" y="${yOff.toFixed(1)}" width="${BW}" height="${bh.toFixed(1)}" fill="#2e9e5b" rx="2"/>`;
-    }
-    // Etiqueta semana
-    const label = wk[0].slice(5);
-    s += `<text x="${(x+BW/2).toFixed(1)}" y="${H-LH+10}" text-anchor="middle" fill="#6f6d62" font-size="8" font-family="system-ui">${label}</text>`;
-    // Conteo
-    s += `<text x="${(x+BW/2).toFixed(1)}" y="${(yOff-2).toFixed(1)}" text-anchor="middle" fill="#6f6d62" font-size="7" font-family="system-ui">${worked}t·${rainy}l·${nodata}s</text>`;
-  });
-
-  // Leyenda
-  s += `<rect x="${PAD}" y="${H-8}" width="8" height="6" fill="#2e9e5b" rx="1"/>
-    <text x="${PAD+11}" y="${H-3}" fill="#6f6d62" font-size="8" font-family="system-ui">Trabajado</text>
-    <rect x="${PAD+75}" y="${H-8}" width="8" height="6" fill="#1f7fc4" rx="1"/>
-    <text x="${PAD+86}" y="${H-3}" fill="#6f6d62" font-size="8" font-family="system-ui">Lluvia</text>
-    <rect x="${PAD+130}" y="${H-8}" width="8" height="6" fill="#e6e1d3" rx="1"/>
-    <text x="${PAD+141}" y="${H-3}" fill="#6f6d62" font-size="8" font-family="system-ui">Sin dato</text>`;
-
-  return `<svg viewBox="0 0 ${W} ${H}" width="${Math.min(W,500)}" height="${H}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+// Temperatura automática (Open-Meteo, CC BY 4.0) para Capitán Sarmiento. Si falla, queda la anotada en el campo.
+async function climaAuto(desde, hasta){
+  try{
+    const r = await fetch(`https://historical-forecast-api.open-meteo.com/v1/forecast?latitude=-34.17&longitude=-59.79&start_date=${desde}&end_date=${hasta}&daily=temperature_2m_max,temperature_2m_min&timezone=America%2FArgentina%2FBuenos_Aires`, {signal:AbortSignal.timeout(8000)});
+    if(!r.ok) return {};
+    const d = (await r.json()).daily, o = {};
+    d.time.forEach((t,i)=>{ const max=d.temperature_2m_max[i], min=d.temperature_2m_min[i]; if(max!=null && min!=null) o[t]={max:[max],min:[min]}; });
+    return o;
+  }catch(e){ return {}; }
 }
 
 // ============================================================
